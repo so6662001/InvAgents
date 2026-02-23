@@ -1,0 +1,231 @@
+<template>
+  <div class="app-container" :class="{ 'is-mobile': isMobile }">
+    <!-- PC端布局 -->
+    <template v-if="!isMobile">
+      <el-container class="full-height">
+        <el-aside width="220px" class="sidebar">
+          <div class="logo">
+            <el-icon size="24"><DataAnalysis /></el-icon>
+            <span>库存智能体</span>
+          </div>
+          <el-menu
+            :default-active="currentRoute"
+            router
+            background-color="#1d1e2c"
+            text-color="#a3a6b4"
+            active-text-color="#409eff"
+          >
+            <el-menu-item index="/dashboard">
+              <el-icon><DataBoard /></el-icon>
+              <span>数据看板</span>
+            </el-menu-item>
+            <el-menu-item index="/inventory">
+              <el-icon><Box /></el-icon>
+              <span>库存总览</span>
+            </el-menu-item>
+            <el-menu-item index="/backlog">
+              <el-icon><Clock /></el-icon>
+              <span>积压管理</span>
+            </el-menu-item>
+            <el-menu-item index="/slow-moving">
+              <el-icon><TrendCharts /></el-icon>
+              <span>滞销管理</span>
+            </el-menu-item>
+            <el-menu-item index="/shortage">
+              <el-icon><WarningFilled /></el-icon>
+              <span>缺货管理</span>
+            </el-menu-item>
+            <el-menu-item index="/safety-stock">
+              <el-icon><Aim /></el-icon>
+              <span>安全库存</span>
+            </el-menu-item>
+            <el-menu-item index="/location">
+              <el-icon><MapLocation /></el-icon>
+              <span>库位优化</span>
+            </el-menu-item>
+            <el-menu-item index="/alerts">
+              <el-icon><Bell /></el-icon>
+              <span>预警中心</span>
+            </el-menu-item>
+          </el-menu>
+        </el-aside>
+        <el-container>
+          <el-header class="header">
+            <div class="header-left">
+              <el-breadcrumb separator="/">
+                <el-breadcrumb-item>首页</el-breadcrumb-item>
+                <el-breadcrumb-item>{{ routeTitle }}</el-breadcrumb-item>
+              </el-breadcrumb>
+            </div>
+            <div class="header-right">
+              <el-badge :value="alertCount" :max="99" class="alert-badge">
+                <el-icon size="20" @click="$router.push('/alerts')"><Bell /></el-icon>
+              </el-badge>
+              <el-dropdown>
+                <span class="user-info">
+                  <el-avatar :size="32">管</el-avatar>
+                  <span>管理员</span>
+                </span>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item>系统设置</el-dropdown-item>
+                    <el-dropdown-item>退出登录</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
+          </el-header>
+          <el-main class="main-content">
+            <router-view />
+          </el-main>
+        </el-container>
+      </el-container>
+    </template>
+
+    <!-- H5移动端布局 -->
+    <template v-else>
+      <div class="mobile-container">
+        <div class="mobile-header">
+          <span class="mobile-title">库存智能体</span>
+          <el-badge :value="alertCount" :max="99">
+            <el-icon size="20" @click="$router.push('/alerts')"><Bell /></el-icon>
+          </el-badge>
+        </div>
+        <div class="mobile-content">
+          <router-view />
+        </div>
+        <div class="mobile-tabbar">
+          <div
+            v-for="tab in mobileTabs"
+            :key="tab.path"
+            class="tab-item"
+            :class="{ active: currentRoute === tab.path }"
+            @click="$router.push(tab.path)"
+          >
+            <el-icon size="22"><component :is="tab.icon" /></el-icon>
+            <span>{{ tab.label }}</span>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>
+
+<script setup>
+import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+const windowWidth = ref(window.innerWidth)
+const alertCount = ref(0)
+
+const isMobile = computed(() => windowWidth.value < 768)
+const currentRoute = computed(() => route.path)
+
+const routeTitles = {
+  '/dashboard': '数据看板',
+  '/inventory': '库存总览',
+  '/backlog': '积压管理',
+  '/slow-moving': '滞销管理',
+  '/shortage': '缺货管理',
+  '/safety-stock': '安全库存',
+  '/location': '库位优化',
+  '/alerts': '预警中心'
+}
+const routeTitle = computed(() => routeTitles[route.path] || '首页')
+
+const mobileTabs = [
+  { path: '/dashboard', label: '看板', icon: 'DataBoard' },
+  { path: '/inventory', label: '库存', icon: 'Box' },
+  { path: '/safety-stock', label: '安全', icon: 'Aim' },
+  { path: '/alerts', label: '预警', icon: 'Bell' }
+]
+
+const handleResize = () => { windowWidth.value = window.innerWidth }
+onMounted(() => window.addEventListener('resize', handleResize))
+onUnmounted(() => window.removeEventListener('resize', handleResize))
+</script>
+
+<style lang="scss" scoped>
+.full-height { height: 100vh; }
+
+.sidebar {
+  background: #1d1e2c;
+  overflow-y: auto;
+  .logo {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    border-bottom: 1px solid #2d2e3c;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e8e8e8;
+  background: #fff;
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    .alert-badge { cursor: pointer; }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+  }
+}
+
+.main-content {
+  background: #f5f7fa;
+  overflow-y: auto;
+}
+
+.mobile-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  .mobile-header {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: #409eff;
+    color: #fff;
+    .mobile-title { font-size: 17px; font-weight: 600; }
+  }
+  .mobile-content {
+    flex: 1;
+    overflow-y: auto;
+    background: #f5f7fa;
+    padding: 12px;
+  }
+  .mobile-tabbar {
+    display: flex;
+    height: 56px;
+    background: #fff;
+    border-top: 1px solid #e8e8e8;
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      color: #999;
+      &.active { color: #409eff; }
+    }
+  }
+}
+</style>

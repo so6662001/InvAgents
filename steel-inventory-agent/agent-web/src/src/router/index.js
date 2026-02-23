@@ -1,0 +1,20 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+const routes = [
+  { path: '/', redirect: '/dashboard' },
+  { path: '/dashboard', component: () => import('@/views/dashboard/Index.vue') },
+  { path: '/inventory', component: () => import('@/views/inventory/Index.vue') },
+  { path: '/backlog', component: () => import('@/views/inventory/Backlog.vue') },
+  { path: '/slow-moving', component: () => import('@/views/inventory/SlowMoving.vue') },
+  { path: '/shortage', component: () => import('@/views/inventory/Shortage.vue') },
+  { path: '/safety-stock', component: () => import('@/views/safety/Index.vue') },
+  { path: '/location', component: () => import('@/views/location/Index.vue') },
+  { path: '/alerts', component: () => import('@/views/alert/Index.vue') }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+export default router
