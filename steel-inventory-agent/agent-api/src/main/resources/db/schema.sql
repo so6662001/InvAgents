@@ -376,3 +376,209 @@ CREATE TABLE inv_sync_log (
     INDEX idx_tenant_time (tenant_id, create_time),
     INDEX idx_status (tenant_id, status)
 ) COMMENT 'ERP数据同步日志';
+
+-- 20. 供应商档案表
+CREATE TABLE inv_supplier (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    supplier_code VARCHAR(50) NOT NULL,
+    supplier_name VARCHAR(200) NOT NULL,
+    region VARCHAR(50) COMMENT '所属区域',
+    address VARCHAR(300),
+    contact_person VARCHAR(50),
+    phone VARCHAR(20),
+    supplier_type VARCHAR(20) DEFAULT 'TRADER' COMMENT 'MILL/TRADER',
+    default_settlement VARCHAR(30) COMMENT '默认结算方式',
+    credit_limit DECIMAL(16,2) DEFAULT 0,
+    credit_balance DECIMAL(16,2) DEFAULT 0 COMMENT '余款(正=我方多付)',
+    enabled INT DEFAULT 1,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_tenant_code (tenant_id, supplier_code),
+    INDEX idx_tenant_region (tenant_id, region)
+) COMMENT '供应商档案';
+
+-- 21. 供应商库存表
+CREATE TABLE inv_supplier_inventory (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    supplier_id BIGINT NOT NULL,
+    product_id BIGINT,
+    category VARCHAR(50),
+    spec VARCHAR(100),
+    material VARCHAR(50),
+    wall_thickness DECIMAL(8,3),
+    tolerance DECIMAL(8,3),
+    producer VARCHAR(100),
+    available_qty DECIMAL(14,4) DEFAULT 0,
+    available_pieces INT DEFAULT 0,
+    weight_per_piece DECIMAL(10,4),
+    piece_length DECIMAL(8,2),
+    piece_volume DECIMAL(8,4),
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_tenant_supplier (tenant_id, supplier_id),
+    INDEX idx_spec (tenant_id, category, spec)
+) COMMENT '供应商库存';
+
+-- 22. 供应商报价表
+CREATE TABLE inv_supplier_price (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    supplier_id BIGINT NOT NULL,
+    product_id BIGINT,
+    category VARCHAR(50),
+    spec VARCHAR(100),
+    material VARCHAR(50),
+    wall_thickness DECIMAL(8,3),
+    tolerance DECIMAL(8,3),
+    base_price DECIMAL(12,2) COMMENT '现款价',
+    acceptance_price DECIMAL(12,2) COMMENT '承兑价',
+    credit_price DECIMAL(12,2) COMMENT '赊销价',
+    processing_fee DECIMAL(12,2) DEFAULT 0 COMMENT '加工费(元/吨)',
+    price_date DATE,
+    valid_until DATE,
+    remark VARCHAR(200),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant_supplier (tenant_id, supplier_id),
+    INDEX idx_spec (tenant_id, category, spec)
+) COMMENT '供应商报价';
+
+-- 23. 结算方式配置表
+CREATE TABLE inv_settlement_config (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    settlement_type VARCHAR(30) NOT NULL,
+    settlement_name VARCHAR(50) NOT NULL,
+    cost_rate DECIMAL(6,4) DEFAULT 0 COMMENT '年化资金成本率(%)',
+    term_days INT DEFAULT 0 COMMENT '账期天数',
+    enabled INT DEFAULT 1,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_tenant_type (tenant_id, settlement_type)
+) COMMENT '结算方式配置';
+
+-- 24. 返利政策表
+CREATE TABLE inv_rebate_policy (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    supplier_id BIGINT NOT NULL,
+    category VARCHAR(50),
+    min_qty DECIMAL(14,4) DEFAULT 0,
+    max_qty DECIMAL(14,4) DEFAULT 999999,
+    rebate_per_ton DECIMAL(8,2) DEFAULT 0,
+    rebate_type VARCHAR(20) DEFAULT 'MONTHLY' COMMENT 'PER_ORDER/MONTHLY/QUARTERLY',
+    valid_start DATE,
+    valid_end DATE,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant_supplier (tenant_id, supplier_id)
+) COMMENT '返利政策';
+
+-- 25. 车辆配置表
+CREATE TABLE inv_vehicle_config (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    vehicle_type VARCHAR(30) NOT NULL,
+    vehicle_name VARCHAR(50),
+    max_weight DECIMAL(10,2) NOT NULL,
+    max_length DECIMAL(8,2),
+    max_width DECIMAL(8,2),
+    max_height DECIMAL(8,2),
+    max_volume DECIMAL(10,2),
+    max_suppliers INT DEFAULT 3 COMMENT '最大经停供应商数',
+    freight_base DECIMAL(8,2) DEFAULT 0,
+    freight_per_km DECIMAL(6,2) DEFAULT 0,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant (tenant_id)
+) COMMENT '车辆配置';
+
+-- 26. 装车计划表
+CREATE TABLE inv_loading_plan (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    plan_no VARCHAR(30),
+    req_id BIGINT,
+    vehicle_type VARCHAR(30),
+    region VARCHAR(50),
+    supplier_count INT DEFAULT 0,
+    supplier_route TEXT COMMENT '供应商路线JSON',
+    total_weight DECIMAL(14,4) DEFAULT 0,
+    total_volume DECIMAL(10,4) DEFAULT 0,
+    total_length_used DECIMAL(8,2) DEFAULT 0,
+    total_cost DECIMAL(16,2) DEFAULT 0,
+    freight DECIMAL(10,2) DEFAULT 0,
+    status VARCHAR(20) DEFAULT 'DRAFT',
+    efficiency_score DECIMAL(5,2),
+    feedback VARCHAR(20) COMMENT 'GOOD/NORMAL/BAD',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant (tenant_id),
+    INDEX idx_region (tenant_id, region)
+) COMMENT '装车计划';
+
+-- 27. 装车计划明细表
+CREATE TABLE inv_loading_plan_item (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    plan_id BIGINT NOT NULL,
+    tenant_id BIGINT NOT NULL,
+    supplier_id BIGINT,
+    product_id BIGINT,
+    pieces INT DEFAULT 0,
+    weight DECIMAL(14,4) DEFAULT 0,
+    volume DECIMAL(10,4) DEFAULT 0,
+    length_used DECIMAL(8,2) DEFAULT 0,
+    unit_price DECIMAL(12,2),
+    settlement_type VARCHAR(30),
+    comprehensive_price DECIMAL(12,2),
+    processing_fee DECIMAL(12,2) DEFAULT 0,
+    rebate DECIMAL(8,2) DEFAULT 0,
+    freight_share DECIMAL(10,2) DEFAULT 0,
+    total_cost DECIMAL(16,2) DEFAULT 0,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_plan (plan_id)
+) COMMENT '装车计划明细';
+
+-- 28. 装车历史学习表
+CREATE TABLE inv_loading_history (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    region VARCHAR(50),
+    supplier_combo VARCHAR(200),
+    supplier_count INT,
+    vehicle_type VARCHAR(30),
+    weight_utilization DECIMAL(5,2),
+    volume_utilization DECIMAL(5,2),
+    time_efficiency DECIMAL(5,2),
+    cost_efficiency DECIMAL(5,2),
+    overall_score DECIMAL(5,2),
+    occurrence_count INT DEFAULT 1,
+    last_used DATE,
+    feedback VARCHAR(20),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant_region (tenant_id, region),
+    INDEX idx_combo (tenant_id, supplier_combo)
+) COMMENT '装车历史学习';
+
+-- 29. 价格矩阵模板表
+CREATE TABLE inv_price_matrix_template (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    template_name VARCHAR(100),
+    category VARCHAR(50),
+    row_dimension VARCHAR(20) DEFAULT 'SPEC',
+    sub_dimension VARCHAR(20) DEFAULT 'WALL_THICKNESS',
+    supplier_ids VARCHAR(500),
+    creator VARCHAR(50),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant (tenant_id)
+) COMMENT '价格矩阵模板';
+
+-- 30. 价格矩阵行规则表
+CREATE TABLE inv_price_matrix_row (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    template_id BIGINT NOT NULL,
+    row_order INT DEFAULT 0,
+    spec_pattern VARCHAR(100),
+    sub_label VARCHAR(50),
+    sub_min DECIMAL(8,3),
+    sub_max DECIMAL(8,3),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_template (template_id)
+) COMMENT '价格矩阵行规则';
