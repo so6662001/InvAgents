@@ -43,6 +43,14 @@
               <el-icon><MapLocation /></el-icon>
               <span>库位优化</span>
             </el-menu-item>
+            <el-menu-item index="/replenish">
+              <el-icon><ShoppingCart /></el-icon>
+              <span>智能补货</span>
+            </el-menu-item>
+            <el-menu-item index="/requisition">
+              <el-icon><Document /></el-icon>
+              <span>请购单</span>
+            </el-menu-item>
             <el-menu-item index="/alerts">
               <el-icon><Bell /></el-icon>
               <span>预警中心</span>
@@ -130,7 +138,9 @@ const routeTitles = {
   '/shortage': '缺货管理',
   '/safety-stock': '安全库存',
   '/location': '库位优化',
-  '/alerts': '预警中心'
+  '/alerts': '预警中心',
+  '/replenish': '智能补货',
+  '/requisition': '请购单'
 }
 const routeTitle = computed(() => routeTitles[route.path] || '首页')
 

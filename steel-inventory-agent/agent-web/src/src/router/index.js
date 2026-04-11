@@ -9,7 +9,9 @@ const routes = [
   { path: '/shortage', component: () => import('@/views/inventory/Shortage.vue') },
   { path: '/safety-stock', component: () => import('@/views/safety/Index.vue') },
   { path: '/location', component: () => import('@/views/location/Index.vue') },
-  { path: '/alerts', component: () => import('@/views/alert/Index.vue') }
+  { path: '/alerts', component: () => import('@/views/alert/Index.vue') },
+  { path: '/replenish', component: () => import('@/views/replenish/Index.vue') },
+  { path: '/requisition', component: () => import('@/views/requisition/Index.vue') }
 ]
 
 const router = createRouter({
