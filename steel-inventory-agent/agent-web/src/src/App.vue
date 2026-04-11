@@ -59,6 +59,14 @@
               <el-icon><Bell /></el-icon>
               <span>预警中心</span>
             </el-menu-item>
+            <el-menu-item index="/supplier">
+              <el-icon><OfficeBuilding /></el-icon>
+              <span>供应商管理</span>
+            </el-menu-item>
+            <el-menu-item index="/procurement">
+              <el-icon><Goods /></el-icon>
+              <span>采购配货</span>
+            </el-menu-item>
             <el-menu-item index="/market">
               <el-icon><TrendCharts /></el-icon>
               <span>市场报价</span>
@@ -161,6 +169,8 @@ const routeTitles = {
   '/alerts': '预警中心',
   '/replenish': '智能补货',
   '/requisition': '请购单',
+  '/supplier': '供应商管理',
+  '/procurement': '采购配货',
   '/market': '市场报价',
   '/product': '商品管理',
   '/warehouse-manage': '仓库库位',
