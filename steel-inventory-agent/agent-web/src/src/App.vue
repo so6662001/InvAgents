@@ -75,6 +75,7 @@
               <el-menu-item index="/rebate">返利政策</el-menu-item>
               <el-menu-item index="/vehicle">车辆配置</el-menu-item>
               <el-menu-item index="/loading-plan">装车计划</el-menu-item>
+              <el-menu-item index="/price-matrix">价格矩阵</el-menu-item>
               <el-menu-item index="/learning">自学习数据</el-menu-item>
             </el-sub-menu>
             <el-menu-item index="/market">
@@ -187,6 +188,7 @@ const routeTitles = {
   '/rebate': '返利政策',
   '/vehicle': '车辆配置',
   '/loading-plan': '装车计划',
+  '/price-matrix': '价格矩阵',
   '/learning': '自学习数据',
   '/market': '市场报价',
   '/product': '商品管理',

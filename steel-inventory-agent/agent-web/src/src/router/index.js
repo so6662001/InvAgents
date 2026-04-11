@@ -28,6 +28,7 @@ const routes = [
   { path: '/learning', component: () => import('@/views/learning/Index.vue') },
   { path: '/quick-price', component: () => import('@/views/quickPrice/Index.vue') },
   { path: '/procurement', component: () => import('@/views/procurement/Index.vue') },
+  { path: '/price-matrix', component: () => import('@/views/priceMatrix/Index.vue') },
   { path: '/:pathMatch(.*)*', component: () => import('@/views/error/NotFound.vue') }
 ]
 
