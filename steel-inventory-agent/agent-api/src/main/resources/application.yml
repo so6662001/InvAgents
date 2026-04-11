@@ -60,6 +60,24 @@ sa-token:
   is-concurrent: true
   token-style: uuid
 
+# 安全库存算法参数（v2.0量价联合模型）
+safety:
+  history-years: 3
+  year-weights: 3.0,2.0,1.0
+  recent-weight: 0.5
+  historical-weight: 0.3
+  price-uncertainty-weight: 0.2
+  trend-sensitivity: 0.3
+  trend-min: 0.8
+  trend-max: 1.3
+  service-level: 0.95
+  min-safety-days: 3
+  default-order-cost: 500
+  scenario-thresholds: -5.0,-1.0,1.0,5.0
+  scenario-restore-factors: 0.65,0.85,1.0,1.10,1.0
+  scenario-weights: 0.5,0.8,1.5,0.8,0.5
+  current-scenario-factors: 1.15,1.05,1.0,0.90,0.80
+
 logging:
   level:
     com.steelai: DEBUG

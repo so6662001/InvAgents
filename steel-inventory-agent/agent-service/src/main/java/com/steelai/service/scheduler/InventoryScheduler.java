@@ -7,11 +7,13 @@ import com.steelai.domain.mapper.TenantMapper;
 import com.steelai.service.location.LocationService;
 import com.steelai.service.monitor.InventoryMonitorService;
 import com.steelai.service.safety.SafetyStockService;
+import com.steelai.service.stats.MonthlyStatsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -26,6 +28,7 @@ public class InventoryScheduler {
     private final SafetyStockService safetyStockService;
     private final InventoryMonitorService monitorService;
     private final LocationService locationService;
+    private final MonthlyStatsService monthlyStatsService;
 
     /**
      * 每日凌晨2点 - 更新库龄并检测库存状态
@@ -46,7 +49,30 @@ public class InventoryScheduler {
     }
 
     /**
-     * 每周一凌晨3点 - 重新计算安全库存
+     * 每月1日凌晨1点 - 汇总上月月度统计（量价联合分析数据源）
+     */
+    @Scheduled(cron = "0 0 1 1 * ?")
+    public void monthlyStatsAggregation() {
+        log.info("========== 开始月度统计汇总任务 ==========");
+        LocalDate lastMonth = LocalDate.now().minusMonths(1);
+        int year = lastMonth.getYear();
+        int month = lastMonth.getMonthValue();
+
+        forEachTenant(tenant -> {
+            TenantContext.setTenantId(tenant.getId());
+            try {
+                int count = monthlyStatsService.aggregateMonth(year, month);
+                log.info("租户[{}]月度统计汇总完成({}-{})，商品数={}",
+                        tenant.getCompanyName(), year, month, count);
+            } finally {
+                TenantContext.clear();
+            }
+        });
+        log.info("========== 月度统计汇总任务结束 ==========");
+    }
+
+    /**
+     * 每周一凌晨3点 - 重新计算安全库存（v2量价联合版）
      */
     @Scheduled(cron = "0 0 3 ? * MON")
     public void weeklySafetyStockCalc() {
