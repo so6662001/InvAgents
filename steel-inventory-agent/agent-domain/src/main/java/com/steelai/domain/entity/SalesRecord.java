@@ -37,6 +37,9 @@ public class SalesRecord {
     /** 每单提货量 */
     private BigDecimal pickupQty;
 
+    /** 区域 */
+    private String region;
+
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 }

@@ -300,3 +300,59 @@ CREATE TABLE inv_purchase_requisition_item (
     INDEX idx_req_id (req_id),
     INDEX idx_tenant_product (tenant_id, product_id)
 ) COMMENT '请购单明细表';
+
+-- 16. 区域真实成交价表（每日计算缓存）
+CREATE TABLE inv_regional_price (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    price_date DATE NOT NULL COMMENT '成交日期',
+    product_id BIGINT COMMENT '商品ID(可空=品类级汇总)',
+    category VARCHAR(50) NOT NULL COMMENT '品类',
+    spec VARCHAR(100) COMMENT '规格',
+    material VARCHAR(50) COMMENT '材质',
+    region VARCHAR(50) COMMENT '区域',
+    avg_price DECIMAL(12,2) NOT NULL COMMENT '加权均价(元/吨)',
+    total_qty DECIMAL(14,4) COMMENT '成交总量(吨)',
+    order_count INT COMMENT '成交单数',
+    price_change_1d DECIMAL(8,2) COMMENT '较昨日涨跌(元)',
+    price_change_7d DECIMAL(8,2) COMMENT '较7日前涨跌(元)',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant_date (tenant_id, price_date),
+    INDEX idx_tenant_cat_date (tenant_id, category, price_date)
+) COMMENT '区域真实成交价(日级缓存)';
+
+-- 17. 库存健康度评分快照表
+CREATE TABLE inv_health_score (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    score_date DATE NOT NULL,
+    total_score DECIMAL(5,1) NOT NULL COMMENT '总分(0-100)',
+    score_level VARCHAR(10) COMMENT '等级 HEALTHY/NORMAL/DANGER',
+    age_score DECIMAL(5,1) COMMENT '库龄得分(满30)',
+    price_risk_score DECIMAL(5,1) COMMENT '跌价风险得分(满20)',
+    turnover_score DECIMAL(5,1) COMMENT '周转速度得分(满20)',
+    slow_moving_score DECIMAL(5,1) COMMENT '滞销占比得分(满10)',
+    profit_loss_score DECIMAL(5,1) COMMENT '盈亏结构得分(满10)',
+    warehouse_score DECIMAL(5,1) COMMENT '仓库集中度得分(满10)',
+    risk_items VARCHAR(500) COMMENT '风险项列表(JSON)',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_tenant_date (tenant_id, score_date)
+) COMMENT '库存健康度评分快照';
+
+-- 18. 库存贬值风险快照表
+CREATE TABLE inv_depreciation_snapshot (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    snapshot_date DATE NOT NULL,
+    total_stock_qty DECIMAL(14,4) COMMENT '总库存量(吨)',
+    total_cost_amount DECIMAL(16,2) COMMENT '总库存成本(元)',
+    total_depreciation DECIMAL(16,2) COMMENT '总贬值金额(元,负数)',
+    depreciation_rate DECIMAL(8,4) COMMENT '贬值率(%)',
+    risk_level VARCHAR(10) COMMENT '风险等级 LIGHT/MODERATE/CRITICAL',
+    loss_spec_count INT COMMENT '亏损规格数',
+    profit_spec_count INT COMMENT '盈利规格数',
+    consecutive_drop_days INT DEFAULT 0 COMMENT '连续下跌天数',
+    detail_json TEXT COMMENT '明细JSON',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_tenant_date (tenant_id, snapshot_date)
+) COMMENT '库存贬值风险快照';
