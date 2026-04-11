@@ -54,6 +54,7 @@
       <el-table-column prop="algorithmVersion" label="算法版本" width="100" align="center" />
       <el-table-column prop="periodRange" label="有效期" width="190" />
     </el-table>
+    <el-empty v-if="!loading && list.length === 0" description="暂无安全库存数据，请先执行计算" />
   </div>
 </template>
 
@@ -97,7 +98,7 @@ const onCoefficientChange = async (row, val) => {
     })
     ElMessage.success('系数更新成功')
     load()
-  } catch (e) { /* empty */ }
+  } catch (e) { row.editCoefficient = row.coefficient ? Number(row.coefficient) : 1.0 }
 }
 
 onMounted(load)

@@ -54,6 +54,7 @@
         </template>
       </el-table-column>
     </el-table>
+    <el-empty v-if="!loading && list.length === 0" description="暂无预警记录" />
   </div>
 </template>
 

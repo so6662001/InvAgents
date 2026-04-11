@@ -50,6 +50,7 @@
         <template #default="{ row }">{{ row.stockValue?.toFixed(0) }}</template>
       </el-table-column>
     </el-table>
+    <el-empty v-if="!loading && list.length === 0" description="暂无数据" />
 
     <div class="pagination-wrapper">
       <el-pagination

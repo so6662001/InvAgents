@@ -42,6 +42,7 @@
         </template>
       </el-table-column>
     </el-table>
+    <el-empty v-if="!loading && list.length === 0" description="暂无积压库存" />
 
     <div class="pagination-wrapper">
       <el-pagination v-model:current-page="query.page" :total="total" layout="total, prev, pager, next" @current-change="search" />
