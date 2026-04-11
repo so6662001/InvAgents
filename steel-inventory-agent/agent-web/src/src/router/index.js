@@ -1,7 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
-  { path: '/', redirect: '/dashboard' },
+  { path: '/', redirect: '/risk-control' },
+  { path: '/risk-control', component: () => import('@/views/riskcontrol/Index.vue') },
   { path: '/dashboard', component: () => import('@/views/dashboard/Index.vue') },
   { path: '/inventory', component: () => import('@/views/inventory/Index.vue') },
   { path: '/backlog', component: () => import('@/views/inventory/Backlog.vue') },

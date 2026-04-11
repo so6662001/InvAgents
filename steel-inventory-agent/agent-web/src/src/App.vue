@@ -15,9 +15,13 @@
             text-color="#a3a6b4"
             active-text-color="#409eff"
           >
+            <el-menu-item index="/risk-control">
+              <el-icon><DataAnalysis /></el-icon>
+              <span>风控中心</span>
+            </el-menu-item>
             <el-menu-item index="/dashboard">
               <el-icon><DataBoard /></el-icon>
-              <span>数据看板</span>
+              <span>库存看板</span>
             </el-menu-item>
             <el-menu-item index="/inventory">
               <el-icon><Box /></el-icon>
@@ -145,7 +149,8 @@ const isMobile = computed(() => windowWidth.value < 768)
 const currentRoute = computed(() => route.path)
 
 const routeTitles = {
-  '/dashboard': '数据看板',
+  '/risk-control': '风控中心',
+  '/dashboard': '库存看板',
   '/inventory': '库存总览',
   '/backlog': '积压管理',
   '/slow-moving': '滞销管理',
@@ -164,9 +169,9 @@ const routeTitles = {
 const routeTitle = computed(() => routeTitles[route.path] || '首页')
 
 const mobileTabs = [
-  { path: '/dashboard', label: '看板', icon: 'DataBoard' },
+  { path: '/risk-control', label: '风控', icon: 'DataAnalysis' },
   { path: '/inventory', label: '库存', icon: 'Box' },
-  { path: '/safety-stock', label: '安全', icon: 'Aim' },
+  { path: '/replenish', label: '补货', icon: 'ShoppingCart' },
   { path: '/alerts', label: '预警', icon: 'Bell' }
 ]
 
