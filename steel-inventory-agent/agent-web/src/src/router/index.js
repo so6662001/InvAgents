@@ -20,6 +20,13 @@ const routes = [
   { path: '/tenant', component: () => import('@/views/tenant/Index.vue') },
   { path: '/sync', component: () => import('@/views/sync/Index.vue') },
   { path: '/supplier', component: () => import('@/views/supplier/Index.vue') },
+  { path: '/supplier-price', component: () => import('@/views/supplierPrice/Index.vue') },
+  { path: '/supplier-inventory', component: () => import('@/views/supplierInventory/Index.vue') },
+  { path: '/rebate', component: () => import('@/views/rebate/Index.vue') },
+  { path: '/vehicle', component: () => import('@/views/vehicle/Index.vue') },
+  { path: '/loading-plan', component: () => import('@/views/loadingPlan/Index.vue') },
+  { path: '/learning', component: () => import('@/views/learning/Index.vue') },
+  { path: '/quick-price', component: () => import('@/views/quickPrice/Index.vue') },
   { path: '/procurement', component: () => import('@/views/procurement/Index.vue') },
   { path: '/:pathMatch(.*)*', component: () => import('@/views/error/NotFound.vue') }
 ]

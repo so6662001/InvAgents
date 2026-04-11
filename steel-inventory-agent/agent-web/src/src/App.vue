@@ -59,14 +59,24 @@
               <el-icon><Bell /></el-icon>
               <span>预警中心</span>
             </el-menu-item>
-            <el-menu-item index="/supplier">
-              <el-icon><OfficeBuilding /></el-icon>
-              <span>供应商管理</span>
+            <el-menu-item index="/quick-price">
+              <el-icon><Search /></el-icon>
+              <span>快速查价</span>
             </el-menu-item>
-            <el-menu-item index="/procurement">
-              <el-icon><Goods /></el-icon>
-              <span>采购配货</span>
-            </el-menu-item>
+            <el-sub-menu index="procurement-group">
+              <template #title>
+                <el-icon><Goods /></el-icon>
+                <span>采购配货</span>
+              </template>
+              <el-menu-item index="/procurement">综合比价</el-menu-item>
+              <el-menu-item index="/supplier">供应商档案</el-menu-item>
+              <el-menu-item index="/supplier-price">供应商报价</el-menu-item>
+              <el-menu-item index="/supplier-inventory">供应商库存</el-menu-item>
+              <el-menu-item index="/rebate">返利政策</el-menu-item>
+              <el-menu-item index="/vehicle">车辆配置</el-menu-item>
+              <el-menu-item index="/loading-plan">装车计划</el-menu-item>
+              <el-menu-item index="/learning">自学习数据</el-menu-item>
+            </el-sub-menu>
             <el-menu-item index="/market">
               <el-icon><TrendCharts /></el-icon>
               <span>市场报价</span>
@@ -169,8 +179,15 @@ const routeTitles = {
   '/alerts': '预警中心',
   '/replenish': '智能补货',
   '/requisition': '请购单',
-  '/supplier': '供应商管理',
-  '/procurement': '采购配货',
+  '/quick-price': '快速查价',
+  '/procurement': '综合比价',
+  '/supplier': '供应商档案',
+  '/supplier-price': '供应商报价',
+  '/supplier-inventory': '供应商库存',
+  '/rebate': '返利政策',
+  '/vehicle': '车辆配置',
+  '/loading-plan': '装车计划',
+  '/learning': '自学习数据',
   '/market': '市场报价',
   '/product': '商品管理',
   '/warehouse-manage': '仓库库位',
