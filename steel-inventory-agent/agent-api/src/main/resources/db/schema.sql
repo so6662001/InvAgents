@@ -203,3 +203,100 @@ CREATE TABLE sys_config (
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE INDEX uk_key (config_key)
 ) COMMENT '系统配置表';
+
+-- 12. 运输路线配置表
+CREATE TABLE inv_shipping_route (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL COMMENT '租户ID',
+    producer VARCHAR(100) NOT NULL COMMENT '钢厂',
+    category VARCHAR(50) COMMENT '品类(空=该钢厂所有品类通用)',
+    warehouse_code VARCHAR(50) COMMENT '目的仓库',
+    transport_mode VARCHAR(20) NOT NULL COMMENT '运输方式 RAIL/TRUCK/SHIP',
+    full_load_weight DECIMAL(10,2) NOT NULL COMMENT '满载量(吨)',
+    min_load_weight DECIMAL(10,2) DEFAULT 0 COMMENT '最小起运量(吨)',
+    est_transit_days INT DEFAULT 3 COMMENT '预计运输天数',
+    freight_per_ton DECIMAL(8,2) COMMENT '参考运费(元/吨)',
+    fixed_freight DECIMAL(10,2) COMMENT '固定运费(元/车或船)',
+    priority INT DEFAULT 1 COMMENT '优先级(同路线多种方式时)',
+    enabled INT DEFAULT 1,
+    remark VARCHAR(200),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant_producer (tenant_id, producer),
+    INDEX idx_tenant_mode (tenant_id, transport_mode)
+) COMMENT '运输路线配置表';
+
+-- 13. 市场报价表
+CREATE TABLE inv_market_price (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT DEFAULT 0 COMMENT '租户ID(0=公共数据)',
+    price_date DATE NOT NULL COMMENT '报价日期',
+    category VARCHAR(50) NOT NULL COMMENT '品类',
+    spec VARCHAR(100) COMMENT '主流规格',
+    material VARCHAR(50) COMMENT '材质',
+    region VARCHAR(50) COMMENT '地区',
+    price DECIMAL(12,2) NOT NULL COMMENT '当日报价(元/吨)',
+    price_change DECIMAL(8,2) COMMENT '较前日涨跌(元/吨)',
+    data_source VARCHAR(50) DEFAULT 'manual' COMMENT '数据源 mysteel/lange/manual',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_date_category (price_date, category),
+    INDEX idx_tenant_date (tenant_id, price_date)
+) COMMENT '市场报价表';
+
+-- 14. 请购单主表
+CREATE TABLE inv_purchase_requisition (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    req_no VARCHAR(30) NOT NULL COMMENT '请购单号',
+    req_date DATE NOT NULL COMMENT '请购日期',
+    base_mode VARCHAR(20) DEFAULT 'SAFETY_STOCK' COMMENT '基准模式 SAFETY_STOCK/CONSUMPTION',
+    replenish_mode VARCHAR(20) COMMENT '补货模式 COEFFICIENT/TOTAL_WEIGHT/TOTAL_BUDGET',
+    coefficient DECIMAL(5,2) COMMENT '补货系数',
+    target_weight DECIMAL(14,4) COMMENT '目标总吨位',
+    target_amount DECIMAL(16,2) COMMENT '目标预算(元)',
+    alloc_strategy VARCHAR(20) DEFAULT 'GAP_PRIORITY' COMMENT '分摊策略',
+    total_items INT DEFAULT 0,
+    total_pieces INT DEFAULT 0,
+    total_weight DECIMAL(14,4) DEFAULT 0,
+    total_amount DECIMAL(16,2) DEFAULT 0,
+    total_freight DECIMAL(12,2) DEFAULT 0 COMMENT '预估总运费',
+    transport_batches INT DEFAULT 0 COMMENT '运输批次数',
+    status VARCHAR(20) DEFAULT 'DRAFT' COMMENT 'DRAFT/PENDING/APPROVED/REJECTED/ORDERED',
+    creator VARCHAR(50),
+    auditor VARCHAR(50),
+    audit_time DATETIME,
+    remark VARCHAR(500),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_tenant_reqno (tenant_id, req_no),
+    INDEX idx_tenant_status (tenant_id, status),
+    INDEX idx_req_date (tenant_id, req_date)
+) COMMENT '请购单主表';
+
+-- 15. 请购单明细表
+CREATE TABLE inv_purchase_requisition_item (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    req_id BIGINT NOT NULL COMMENT '请购单ID',
+    product_id BIGINT NOT NULL,
+    producer VARCHAR(100) COMMENT '采购钢厂',
+    current_stock DECIMAL(14,4) COMMENT '下单时当前库存',
+    safety_stock DECIMAL(14,4) COMMENT '下单时安全库存',
+    reorder_point DECIMAL(14,4) COMMENT '下单时再订货点',
+    in_transit_qty DECIMAL(14,4) DEFAULT 0 COMMENT '在途量',
+    gap_qty DECIMAL(14,4) COMMENT '缺口量',
+    urgency_level VARCHAR(10) COMMENT '紧迫度 A/B/C/D',
+    pieces INT DEFAULT 0 COMMENT '补货件数',
+    quantity DECIMAL(14,4) DEFAULT 0 COMMENT '补货数量(支/张)',
+    weight DECIMAL(14,4) DEFAULT 0 COMMENT '补货重量(吨)',
+    est_price DECIMAL(12,2) COMMENT '预估单价',
+    est_amount DECIMAL(16,2) COMMENT '预估金额',
+    transport_mode VARCHAR(20) COMMENT '运输方式 RAIL/TRUCK/SHIP',
+    transport_batch VARCHAR(50) COMMENT '运输批次号',
+    est_transit_days INT COMMENT '预计运输天数',
+    est_freight DECIMAL(10,2) COMMENT '预估运费',
+    locked INT DEFAULT 0 COMMENT '是否锁定(用户确认不参与重分配)',
+    remark VARCHAR(200),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_req_id (req_id),
+    INDEX idx_tenant_product (tenant_id, product_id)
+) COMMENT '请购单明细表';

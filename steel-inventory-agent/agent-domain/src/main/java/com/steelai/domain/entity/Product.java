@@ -42,6 +42,15 @@ public class Product {
     /** 单件重量（吨） */
     private BigDecimal unitWeight;
 
+    /** 每件支数/张数 */
+    private Integer piecesPerBundle;
+
+    /** 每件重量(吨) */
+    private BigDecimal weightPerBundle;
+
+    /** 最小起订件数 */
+    private Integer minOrderBundles;
+
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
