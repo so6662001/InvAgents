@@ -356,3 +356,23 @@ CREATE TABLE inv_depreciation_snapshot (
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE INDEX uk_tenant_date (tenant_id, snapshot_date)
 ) COMMENT '库存贬值风险快照';
+
+-- 19. ERP数据同步日志表
+CREATE TABLE inv_sync_log (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    sync_type VARCHAR(20) NOT NULL COMMENT 'FULL/INCREMENTAL',
+    data_type VARCHAR(20) NOT NULL COMMENT 'PRODUCT/STOCK/SALES/PURCHASE',
+    erp_type VARCHAR(20) COMMENT 'yonyou/kingdee/gjp/custom/generic_rest',
+    total_count INT DEFAULT 0 COMMENT '总记录数',
+    success_count INT DEFAULT 0 COMMENT '成功数',
+    fail_count INT DEFAULT 0 COMMENT '失败数',
+    skip_count INT DEFAULT 0 COMMENT '跳过数',
+    error_detail TEXT COMMENT '错误详情',
+    start_time DATETIME,
+    end_time DATETIME,
+    status VARCHAR(10) DEFAULT 'RUNNING' COMMENT 'RUNNING/SUCCESS/FAIL',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant_time (tenant_id, create_time),
+    INDEX idx_status (tenant_id, status)
+) COMMENT 'ERP数据同步日志';

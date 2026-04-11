@@ -9,6 +9,7 @@ import com.steelai.service.monitor.InventoryMonitorService;
 import com.steelai.service.safety.SafetyStockService;
 import com.steelai.service.riskcontrol.RiskControlService;
 import com.steelai.service.stats.MonthlyStatsService;
+import com.steelai.service.sync.ErpSyncService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -31,6 +32,42 @@ public class InventoryScheduler {
     private final LocationService locationService;
     private final MonthlyStatsService monthlyStatsService;
     private final RiskControlService riskControlService;
+    private final ErpSyncService erpSyncService;
+
+    /**
+     * 每日凌晨0:30 - ERP全量同步（商品+库存）+ 增量同步（近2天单据）
+     */
+    @Scheduled(cron = "0 30 0 * * ?")
+    public void dailyErpSync() {
+        log.info("========== 开始ERP每日同步任务 ==========");
+        forEachTenant(tenant -> {
+            if (tenant.getErpType() == null || tenant.getErpType().isEmpty()) return;
+            TenantContext.setTenantId(tenant.getId());
+            try {
+                erpSyncService.fullSync(2);
+                log.info("租户[{}]ERP同步完成", tenant.getCompanyName());
+            } finally {
+                TenantContext.clear();
+            }
+        });
+        log.info("========== ERP每日同步任务结束 ==========");
+    }
+
+    /**
+     * 每2小时 - ERP增量同步（销售+采购单据）
+     */
+    @Scheduled(cron = "0 0 */2 * * ?")
+    public void incrementalErpSync() {
+        forEachTenant(tenant -> {
+            if (tenant.getErpType() == null || tenant.getErpType().isEmpty()) return;
+            TenantContext.setTenantId(tenant.getId());
+            try {
+                erpSyncService.incrementalSync(4);
+            } finally {
+                TenantContext.clear();
+            }
+        });
+    }
 
     /**
      * 每日凌晨1:30 - 风控中心每日计算（区域成交价+健康度+贬值风险）

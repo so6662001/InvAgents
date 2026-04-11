@@ -18,6 +18,7 @@ const routes = [
   { path: '/product', component: () => import('@/views/product/Index.vue') },
   { path: '/warehouse-manage', component: () => import('@/views/warehouse/Index.vue') },
   { path: '/tenant', component: () => import('@/views/tenant/Index.vue') },
+  { path: '/sync', component: () => import('@/views/sync/Index.vue') },
   { path: '/:pathMatch(.*)*', component: () => import('@/views/error/NotFound.vue') }
 ]
 

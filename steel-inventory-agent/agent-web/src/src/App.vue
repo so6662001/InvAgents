@@ -72,6 +72,7 @@
               <el-menu-item index="/warehouse-manage">仓库库位</el-menu-item>
               <el-menu-item index="/shipping">运输路线</el-menu-item>
               <el-menu-item index="/tenant">企业管理</el-menu-item>
+              <el-menu-item index="/sync">ERP同步</el-menu-item>
             </el-sub-menu>
           </el-menu>
         </el-aside>
@@ -164,7 +165,8 @@ const routeTitles = {
   '/product': '商品管理',
   '/warehouse-manage': '仓库库位',
   '/shipping': '运输路线',
-  '/tenant': '企业管理'
+  '/tenant': '企业管理',
+  '/sync': 'ERP同步'
 }
 const routeTitle = computed(() => routeTitles[route.path] || '首页')
 
