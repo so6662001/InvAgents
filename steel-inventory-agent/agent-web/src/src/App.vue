@@ -55,6 +55,20 @@
               <el-icon><Bell /></el-icon>
               <span>预警中心</span>
             </el-menu-item>
+            <el-menu-item index="/market">
+              <el-icon><TrendCharts /></el-icon>
+              <span>市场报价</span>
+            </el-menu-item>
+            <el-sub-menu index="settings">
+              <template #title>
+                <el-icon><Setting /></el-icon>
+                <span>系统设置</span>
+              </template>
+              <el-menu-item index="/product">商品管理</el-menu-item>
+              <el-menu-item index="/warehouse-manage">仓库库位</el-menu-item>
+              <el-menu-item index="/shipping">运输路线</el-menu-item>
+              <el-menu-item index="/tenant">企业管理</el-menu-item>
+            </el-sub-menu>
           </el-menu>
         </el-aside>
         <el-container>
@@ -140,7 +154,12 @@ const routeTitles = {
   '/location': '库位优化',
   '/alerts': '预警中心',
   '/replenish': '智能补货',
-  '/requisition': '请购单'
+  '/requisition': '请购单',
+  '/market': '市场报价',
+  '/product': '商品管理',
+  '/warehouse-manage': '仓库库位',
+  '/shipping': '运输路线',
+  '/tenant': '企业管理'
 }
 const routeTitle = computed(() => routeTitles[route.path] || '首页')
 

@@ -11,7 +11,12 @@ const routes = [
   { path: '/location', component: () => import('@/views/location/Index.vue') },
   { path: '/alerts', component: () => import('@/views/alert/Index.vue') },
   { path: '/replenish', component: () => import('@/views/replenish/Index.vue') },
-  { path: '/requisition', component: () => import('@/views/requisition/Index.vue') }
+  { path: '/requisition', component: () => import('@/views/requisition/Index.vue') },
+  { path: '/market', component: () => import('@/views/market/Index.vue') },
+  { path: '/shipping', component: () => import('@/views/shipping/Index.vue') },
+  { path: '/product', component: () => import('@/views/product/Index.vue') },
+  { path: '/warehouse-manage', component: () => import('@/views/warehouse/Index.vue') },
+  { path: '/tenant', component: () => import('@/views/tenant/Index.vue') }
 ]
 
 const router = createRouter({
