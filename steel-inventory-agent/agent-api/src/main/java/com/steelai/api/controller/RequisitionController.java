@@ -46,15 +46,17 @@ public class RequisitionController {
 
     @Operation(summary = "审核通过")
     @PostMapping("/{id}/approve")
-    public R<Void> approve(@PathVariable Long id) {
-        requisitionService.approve(id, "admin");
+    public R<Void> approve(@PathVariable Long id,
+                           @RequestParam(defaultValue = "当前用户") String auditor) {
+        requisitionService.approve(id, auditor);
         return R.ok();
     }
 
     @Operation(summary = "驳回")
     @PostMapping("/{id}/reject")
-    public R<Void> reject(@PathVariable Long id) {
-        requisitionService.reject(id, "admin");
+    public R<Void> reject(@PathVariable Long id,
+                          @RequestParam(defaultValue = "当前用户") String auditor) {
+        requisitionService.reject(id, auditor);
         return R.ok();
     }
 }

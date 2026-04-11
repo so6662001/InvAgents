@@ -128,7 +128,8 @@ public class PriceScenarioAnalyzer {
      * @return 动量百分比
      */
     public BigDecimal calcMomentum(BigDecimal currentAvgPrice, BigDecimal prevAvgPrice) {
-        if (prevAvgPrice == null || prevAvgPrice.compareTo(BigDecimal.ZERO) == 0) {
+        if (currentAvgPrice == null || prevAvgPrice == null
+                || prevAvgPrice.compareTo(BigDecimal.ZERO) == 0) {
             return BigDecimal.ZERO;
         }
         return currentAvgPrice.subtract(prevAvgPrice)

@@ -235,13 +235,14 @@ public class RiskControlService {
                         .gt(InventoryStock::getQuantity, 0));
         if (allStock.isEmpty()) return;
 
-        double totalQty = allStock.stream().mapToDouble(s -> s.getQuantity().doubleValue()).sum();
+        double totalQty = allStock.stream()
+                .mapToDouble(s -> s.getQuantity() != null ? s.getQuantity().doubleValue() : 0).sum();
 
         // 库龄分布
         double qty0_15 = 0, qty16_30 = 0, qty31_60 = 0, qty60plus = 0;
         for (InventoryStock s : allStock) {
             int age = s.getStockAge() != null ? s.getStockAge() : 0;
-            double q = s.getQuantity().doubleValue();
+            double q = s.getQuantity() != null ? s.getQuantity().doubleValue() : 0;
             if (age <= 15) qty0_15 += q;
             else if (age <= 30) qty16_30 += q;
             else if (age <= 60) qty31_60 += q;
@@ -270,16 +271,24 @@ public class RiskControlService {
         long slowCount = productIds.stream().filter(id -> !activeProducts.contains(id)).count();
         double slowRatio = productIds.isEmpty() ? 0 : (double) slowCount / productIds.size();
 
-        // 盈亏结构
+        // 盈亏结构 - 按品类匹配区域成交价
+        Map<String, BigDecimal> categoryPriceMap = todayPrices.stream()
+                .filter(p -> p.getAvgPrice() != null)
+                .collect(Collectors.toMap(RegionalPrice::getCategory, RegionalPrice::getAvgPrice,
+                        (a, b) -> b));
+
+        Map<Long, Product> productMap = productMapper.selectList(
+                new LambdaQueryWrapper<Product>().eq(Product::getTenantId, tenantId))
+                .stream().collect(Collectors.toMap(Product::getId, p -> p));
+
         double profitQty = 0;
         for (InventoryStock s : allStock) {
-            if (s.getCostPrice() == null) continue;
-            String category = ""; // simplified
-            RegionalPrice rp = todayPrices.stream().findFirst().orElse(null);
-            if (rp != null && rp.getAvgPrice() != null) {
-                if (rp.getAvgPrice().compareTo(s.getCostPrice()) >= 0) {
-                    profitQty += s.getQuantity().doubleValue();
-                }
+            if (s.getCostPrice() == null || s.getQuantity() == null) continue;
+            Product p = productMap.get(s.getProductId());
+            String cat = p != null ? p.getCategory() : null;
+            BigDecimal marketPrice = cat != null ? categoryPriceMap.get(cat) : null;
+            if (marketPrice != null && marketPrice.compareTo(s.getCostPrice()) >= 0) {
+                profitQty += s.getQuantity().doubleValue();
             }
         }
         double profitRatio = totalQty > 0 ? profitQty / totalQty : 1.0;

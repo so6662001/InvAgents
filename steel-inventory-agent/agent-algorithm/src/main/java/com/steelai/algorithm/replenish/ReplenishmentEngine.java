@@ -241,6 +241,7 @@ public class ReplenishmentEngine {
     public LoadAnalysis analyzeLoad(String batchKey, String producer, String transportMode,
                                      double totalWeight, double fullLoadWeight,
                                      double minLoadWeight) {
+        if (fullLoadWeight <= 0) fullLoadWeight = 33;
         String status;
         String desc;
 

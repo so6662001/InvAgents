@@ -101,10 +101,10 @@ public class SteelSafetyStockCalculator {
                 : avgDailyDemand * 14;
         double maxStock = reorderPoint + eoq;
 
-        log.info("安全库存v2计算 - 品种:{}, Z={:.2f}, 日均需求={:.2f}, " +
-                        "季节={:.3f}, 趋势={:.3f}, 品类={:.3f}, 价波={:.3f}, 情境={:.3f}, " +
-                        "σ(近={:.2f},史={:.2f},价={:.2f},合={:.2f}), " +
-                        "安全库存={:.2f}, ROP={:.2f}, Max={:.2f}",
+        log.info("安全库存v2计算 - 品种:{}, Z={}, 日均需求={}, " +
+                        "季节={}, 趋势={}, 品类={}, 价波={}, 情境={}, " +
+                        "σ(近={},史={},价={},合={}), " +
+                        "安全库存={}, ROP={}, Max={}",
                 input.getProductName(), zScore, avgDailyDemand,
                 seasonFactor, trendFactor, categoryFactor, priceVolFactor, currentScenarioFactor,
                 sigmaRecent, sigmaHistorical, sigmaPriceUncertainty, sigmaCombined,

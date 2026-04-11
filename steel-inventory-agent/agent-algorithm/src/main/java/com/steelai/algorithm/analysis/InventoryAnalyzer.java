@@ -27,7 +27,7 @@ public class InventoryAnalyzer {
         String message = "";
         String suggestion = "";
 
-        BigDecimal currentQty = input.getCurrentQty();
+        BigDecimal currentQty = input.getCurrentQty() != null ? input.getCurrentQty() : BigDecimal.ZERO;
         BigDecimal safetyQty = input.getSafetyQty();
         int maxStockAge = input.getMaxStockAge();
 
@@ -99,7 +99,9 @@ public class InventoryAnalyzer {
      * C类：占总销售额10%的商品（约50%SKU）
      */
     public List<AbcClassification> classifyABC(List<AbcItem> items) {
+        if (items == null || items.isEmpty()) return new ArrayList<>();
         double totalValue = items.stream().mapToDouble(AbcItem::getSalesValue).sum();
+        if (totalValue <= 0) return new ArrayList<>();
         List<AbcItem> sorted = new ArrayList<>(items);
         sorted.sort(Comparator.comparingDouble(AbcItem::getSalesValue).reversed());
 
