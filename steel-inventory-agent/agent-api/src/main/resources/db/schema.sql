@@ -165,7 +165,35 @@ CREATE TABLE inv_alert (
     INDEX idx_create_time (create_time)
 ) COMMENT '库存预警表';
 
--- 10. 系统配置表
+-- 10. 月度统计快照表（量价联合分析基础）
+CREATE TABLE inv_monthly_stats (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL COMMENT '租户ID',
+    product_id BIGINT NOT NULL COMMENT '商品ID',
+    stat_year INT NOT NULL COMMENT '统计年份',
+    stat_month INT NOT NULL COMMENT '统计月份 1-12',
+    sales_qty DECIMAL(14,4) DEFAULT 0 COMMENT '月销售总量',
+    sales_amount DECIMAL(16,2) DEFAULT 0 COMMENT '月销售总额',
+    purchase_qty DECIMAL(14,4) DEFAULT 0 COMMENT '月采购总量',
+    avg_price DECIMAL(12,2) COMMENT '月均价(元/吨)',
+    month_start_price DECIMAL(12,2) COMMENT '月初价格',
+    month_end_price DECIMAL(12,2) COMMENT '月末价格',
+    price_momentum DECIMAL(8,4) COMMENT '价格动量(%)：(本月均价-上月均价)/上月均价×100',
+    price_acceleration DECIMAL(8,4) COMMENT '价格加速度(%)：本月动量-上月动量',
+    price_scenario VARCHAR(5) COMMENT '价格情境编码 P1-P5',
+    demand_restore_factor DECIMAL(5,2) DEFAULT 1.00 COMMENT '需求还原系数',
+    restored_sales_qty DECIMAL(14,4) COMMENT '还原后销量 = sales_qty × restore_factor',
+    order_count INT DEFAULT 0 COMMENT '月订单数',
+    avg_pickup_qty DECIMAL(14,4) COMMENT '平均每单提货量',
+    active_days INT DEFAULT 0 COMMENT '有销售的天数',
+    avg_lead_time DECIMAL(8,2) COMMENT '本月平均采购提前期(天)',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_tenant_product_ym (tenant_id, product_id, stat_year, stat_month),
+    INDEX idx_tenant_ym (tenant_id, stat_year, stat_month),
+    INDEX idx_product_ym (tenant_id, product_id, stat_year)
+) COMMENT '月度统计快照表 - 保留至少3年数据用于量价联合分析';
+
+-- 11. 系统配置表
 CREATE TABLE sys_config (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     config_key VARCHAR(100) NOT NULL COMMENT '配置键',
