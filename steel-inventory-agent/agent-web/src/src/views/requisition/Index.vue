@@ -91,7 +91,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { getRequisitionList, getRequisitionDetail, submitRequisition, approveRequisition, rejectRequisition } from '@/api/replenish'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 const query = ref({ status: '' })
 const list = ref([])
@@ -116,8 +116,22 @@ const viewDetail = async (id) => {
 }
 
 const doSubmit = async (id) => { await submitRequisition(id); ElMessage.success('已提交'); load() }
-const doApprove = async (id) => { await approveRequisition(id); ElMessage.success('已审核'); load() }
-const doReject = async (id) => { await rejectRequisition(id); ElMessage.success('已驳回'); load() }
+const doApprove = async (id) => {
+  try {
+    await ElMessageBox.confirm('确认审核通过该请购单？', '审核确认', { type: 'warning' })
+    await approveRequisition(id)
+    ElMessage.success('已审核')
+    load()
+  } catch (e) { /* cancelled */ }
+}
+const doReject = async (id) => {
+  try {
+    await ElMessageBox.confirm('确认驳回该请购单？', '驳回确认', { type: 'warning' })
+    await rejectRequisition(id)
+    ElMessage.success('已驳回')
+    load()
+  } catch (e) { /* cancelled */ }
+}
 
 const statusType = (s) => ({ DRAFT: 'info', PENDING: 'warning', APPROVED: 'success', REJECTED: 'danger', ORDERED: 'primary' }[s] || 'info')
 const statusText = (s) => ({ DRAFT: '草稿', PENDING: '待审核', APPROVED: '已审核', REJECTED: '已驳回', ORDERED: '已转采购' }[s] || s)

@@ -17,7 +17,8 @@ const routes = [
   { path: '/shipping', component: () => import('@/views/shipping/Index.vue') },
   { path: '/product', component: () => import('@/views/product/Index.vue') },
   { path: '/warehouse-manage', component: () => import('@/views/warehouse/Index.vue') },
-  { path: '/tenant', component: () => import('@/views/tenant/Index.vue') }
+  { path: '/tenant', component: () => import('@/views/tenant/Index.vue') },
+  { path: '/:pathMatch(.*)*', component: () => import('@/views/error/NotFound.vue') }
 ]
 
 const router = createRouter({

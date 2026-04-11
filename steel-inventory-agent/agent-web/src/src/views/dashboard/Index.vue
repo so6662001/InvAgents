@@ -107,11 +107,11 @@ const loadData = async () => {
   try {
     const res = await getOverview()
     overview.value = res.data || {}
-  } catch (e) { /* empty */ }
+  } catch (e) { console.warn('加载概览失败', e) }
   try {
     const res = await getAlertList({ handled: 0 })
     recentAlerts.value = (res.data || []).slice(0, 5)
-  } catch (e) { /* empty */ }
+  } catch (e) { console.warn('加载预警失败', e) }
 }
 
 const runSafetyCalc = async () => {
