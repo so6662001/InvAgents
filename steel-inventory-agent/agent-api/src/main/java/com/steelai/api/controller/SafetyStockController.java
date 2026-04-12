@@ -1,5 +1,6 @@
 package com.steelai.api.controller;
 
+import com.steelai.common.config.RequirePermission;
 import com.steelai.common.model.R;
 import com.steelai.domain.dto.SafetyStockCoefficientDTO;
 import com.steelai.domain.vo.SafetyStockVO;
@@ -29,12 +30,14 @@ public class SafetyStockController {
 
     @Operation(summary = "手动触发安全库存计算")
     @PostMapping("/calculate")
+    @RequirePermission("safety:calc")
     public R<Integer> calculate() {
         return R.ok(safetyStockService.calculateAll());
     }
 
     @Operation(summary = "采购员调整安全库存系数")
     @PostMapping("/coefficient")
+    @RequirePermission("safety:edit")
     public R<Void> updateCoefficient(@RequestBody SafetyStockCoefficientDTO dto) {
         safetyStockService.updateCoefficient(dto);
         return R.ok();

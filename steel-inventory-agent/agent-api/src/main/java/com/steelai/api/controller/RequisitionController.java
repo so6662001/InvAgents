@@ -1,5 +1,6 @@
 package com.steelai.api.controller;
 
+import com.steelai.common.config.RequirePermission;
 import com.steelai.common.model.R;
 import com.steelai.domain.dto.RequisitionCreateDTO;
 import com.steelai.domain.vo.RequisitionVO;
@@ -46,6 +47,7 @@ public class RequisitionController {
 
     @Operation(summary = "审核通过")
     @PostMapping("/{id}/approve")
+    @RequirePermission("requisition:approve")
     public R<Void> approve(@PathVariable Long id,
                            @RequestParam(defaultValue = "当前用户") String auditor) {
         requisitionService.approve(id, auditor);
@@ -54,6 +56,7 @@ public class RequisitionController {
 
     @Operation(summary = "驳回")
     @PostMapping("/{id}/reject")
+    @RequirePermission("requisition:approve")
     public R<Void> reject(@PathVariable Long id,
                           @RequestParam(defaultValue = "当前用户") String auditor) {
         requisitionService.reject(id, auditor);

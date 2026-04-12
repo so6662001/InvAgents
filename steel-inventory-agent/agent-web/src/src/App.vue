@@ -18,51 +18,51 @@
             text-color="#a3a6b4"
             active-text-color="#409eff"
           >
-            <el-menu-item index="/risk-control">
+            <el-menu-item index="/risk-control" v-if="hp('risk:view')">
               <el-icon><DataAnalysis /></el-icon>
               <span>风控中心</span>
             </el-menu-item>
-            <el-menu-item index="/dashboard">
+            <el-menu-item index="/dashboard" v-if="hp('inventory:view')">
               <el-icon><DataBoard /></el-icon>
               <span>库存看板</span>
             </el-menu-item>
-            <el-menu-item index="/inventory">
+            <el-menu-item index="/inventory" v-if="hp('inventory:view')">
               <el-icon><Box /></el-icon>
               <span>库存总览</span>
             </el-menu-item>
-            <el-menu-item index="/backlog">
+            <el-menu-item index="/backlog" v-if="hp('inventory:backlog')">
               <el-icon><Clock /></el-icon>
               <span>积压管理</span>
             </el-menu-item>
-            <el-menu-item index="/slow-moving">
+            <el-menu-item index="/slow-moving" v-if="hp('inventory:slow')">
               <el-icon><TrendCharts /></el-icon>
               <span>滞销管理</span>
             </el-menu-item>
-            <el-menu-item index="/shortage">
+            <el-menu-item index="/shortage" v-if="hp('inventory:shortage')">
               <el-icon><WarningFilled /></el-icon>
               <span>缺货管理</span>
             </el-menu-item>
-            <el-menu-item index="/safety-stock">
+            <el-menu-item index="/safety-stock" v-if="hp('safety:view')">
               <el-icon><Aim /></el-icon>
               <span>安全库存</span>
             </el-menu-item>
-            <el-menu-item index="/location">
+            <el-menu-item index="/location" v-if="hp('warehouse:view')">
               <el-icon><MapLocation /></el-icon>
               <span>库位优化</span>
             </el-menu-item>
-            <el-menu-item index="/replenish">
+            <el-menu-item index="/replenish" v-if="hp('replenish:view')">
               <el-icon><ShoppingCart /></el-icon>
               <span>智能补货</span>
             </el-menu-item>
-            <el-menu-item index="/requisition">
+            <el-menu-item index="/requisition" v-if="hp('requisition:view')">
               <el-icon><Document /></el-icon>
               <span>请购单</span>
             </el-menu-item>
-            <el-menu-item index="/alerts">
+            <el-menu-item index="/alerts" v-if="hp('alert:view')">
               <el-icon><Bell /></el-icon>
               <span>预警中心</span>
             </el-menu-item>
-            <el-menu-item index="/messages">
+            <el-menu-item index="/messages" v-if="isLoggedIn">
               <el-icon><ChatDotRound /></el-icon>
               <span>消息中心</span>
             </el-menu-item>
@@ -78,11 +78,11 @@
               <el-icon><Coin /></el-icon>
               <span>算账工具</span>
             </el-menu-item>
-            <el-menu-item index="/quick-price">
+            <el-menu-item index="/quick-price" v-if="hp('quickprice:view')">
               <el-icon><Search /></el-icon>
               <span>快速查价</span>
             </el-menu-item>
-            <el-sub-menu index="procurement-group">
+            <el-sub-menu index="procurement-group" v-if="hp('procurement:view') || hp('supplier:view')">
               <template #title>
                 <el-icon><Goods /></el-icon>
                 <span>采购配货</span>
@@ -97,11 +97,11 @@
               <el-menu-item index="/price-matrix">价格矩阵</el-menu-item>
               <el-menu-item index="/learning">自学习数据</el-menu-item>
             </el-sub-menu>
-            <el-menu-item index="/market">
+            <el-menu-item index="/market" v-if="hp('market:view')">
               <el-icon><TrendCharts /></el-icon>
               <span>市场报价</span>
             </el-menu-item>
-            <el-sub-menu index="settings">
+            <el-sub-menu index="settings" v-if="hp('product:view') || hp('tenant:view') || hp('analytics:view')">
               <template #title>
                 <el-icon><Setting /></el-icon>
                 <span>系统设置</span>
@@ -184,6 +184,7 @@ import { useRoute } from 'vue-router'
 import GuideTour from '@/components/GuideTour.vue'
 import PageTooltip from '@/components/PageTooltip.vue'
 import HelpPanel from '@/components/HelpPanel.vue'
+import { hasPerm, getToken } from '@/utils/auth'
 
 const route = useRoute()
 const windowWidth = ref(window.innerWidth)
@@ -191,6 +192,8 @@ const alertCount = ref(0)
 
 const isMobile = computed(() => windowWidth.value < 768)
 const currentRoute = computed(() => route.path)
+const isLoggedIn = computed(() => !!getToken())
+const hp = (perm) => hasPerm(perm)
 
 const routeTitles = {
   '/risk-control': '风控中心',

@@ -78,6 +78,17 @@ safety:
   scenario-weights: 0.5,0.8,1.5,0.8,0.5
   current-scenario-factors: 1.15,1.05,1.0,0.90,0.80
 
+# 通知通道配置
+notify:
+  wework:
+    corp-id: ''
+    agent-id: ''
+    secret: ''
+  sms:
+    access-key: ''
+    secret-key: ''
+    sign-name: '钢贸智能体'
+
 logging:
   level:
     com.steelai: DEBUG
