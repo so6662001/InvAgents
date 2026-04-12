@@ -91,6 +91,11 @@ public class PaymentService {
                 new LambdaQueryWrapper<PayOrder>().eq(PayOrder::getOrderNo, orderNo));
         if (order == null) throw new BizException("订单不存在: " + orderNo);
 
+        // 输入校验
+        if (paidAmount == null) {
+            throw new BizException("回调金额不能为空");
+        }
+
         // 幂等：已支付不重复处理
         if ("PAID".equals(order.getStatus())) {
             log.info("订单已支付，幂等跳过: {}", orderNo);
@@ -132,6 +137,11 @@ public class PaymentService {
 
         // 计算版本有效期
         Tenant tenant = tenantMapper.selectById(order.getTenantId());
+        if (tenant == null) {
+            writeAudit(order.getTenantId(), null, "PAY_TENANT_MISSING", "ORDER", orderNo,
+                    null, "tenant不存在,支付异常", "CRITICAL");
+            throw new BizException("租户不存在,无法开通");
+        }
         LocalDate start = (tenant != null && tenant.getPlanEnd() != null
                 && tenant.getPlanEnd().isAfter(LocalDate.now()))
                 ? tenant.getPlanEnd().plusDays(1) : LocalDate.now();

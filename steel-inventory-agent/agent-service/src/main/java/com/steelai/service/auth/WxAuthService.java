@@ -75,6 +75,14 @@ public class WxAuthService {
         String openid = (String) tokenResp.get("openid");
         String unionid = (String) tokenResp.get("unionid");
 
+        if (openid == null || openid.isEmpty()) {
+            log.error("微信返回openid为空: {}", tokenResp);
+            return WxLoginResult.fail("微信授权异常：未获取到用户标识");
+        }
+        if (accessToken == null || accessToken.isEmpty()) {
+            return WxLoginResult.fail("微信授权异常：未获取到token");
+        }
+
         // Step 2: 获取用户信息
         String userUrl = String.format(
                 "https://api.weixin.qq.com/sns/userinfo?access_token=%s&openid=%s&lang=zh_CN",

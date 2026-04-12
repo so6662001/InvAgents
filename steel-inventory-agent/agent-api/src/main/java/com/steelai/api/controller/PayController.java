@@ -1,5 +1,6 @@
 package com.steelai.api.controller;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.steelai.common.config.RequirePermission;
 import com.steelai.common.model.R;
 import com.steelai.common.tenant.TenantContext;
@@ -30,9 +31,11 @@ public class PayController {
     @Operation(summary = "创建支付订单")
     @PostMapping("/create")
     public R<PayOrder> create(@RequestBody CreateOrderDTO dto) {
+        StpUtil.checkLogin();
         SysUser user = authService.getCurrentUser();
-        Long tenantId = user != null ? user.getTenantId() : TenantContext.getTenantId();
-        Long userId = user != null ? user.getId() : 0L;
+        if (user == null) return R.fail(401, "未登录");
+        Long tenantId = user.getTenantId();
+        Long userId = user.getId();
         PayOrder order = paymentService.createOrder(tenantId, userId,
                 dto.getPlanType(), dto.getOrderType(), dto.getPeriodMonths(),
                 dto.getAmount(), dto.getChannel(),
@@ -44,8 +47,13 @@ public class PayController {
     @Operation(summary = "查询支付状态（前端轮询）")
     @GetMapping("/status/{orderNo}")
     public R<Map<String, Object>> status(@PathVariable String orderNo) {
+        StpUtil.checkLogin();
         PayOrder order = paymentService.getByOrderNo(orderNo);
         if (order == null) return R.fail("订单不存在");
+        SysUser user = authService.getCurrentUser();
+        if (user != null && !order.getTenantId().equals(user.getTenantId())) {
+            return R.fail(403, "无权查看此订单");
+        }
         return R.ok(Map.of("orderNo", orderNo, "status", order.getStatus(),
                 "paidTime", order.getPaidTime() != null ? order.getPaidTime().toString() : ""));
     }
@@ -92,8 +100,10 @@ public class PayController {
     @Operation(summary = "我的订单")
     @GetMapping("/my-orders")
     public R<List<PayOrder>> myOrders() {
+        StpUtil.checkLogin();
         SysUser user = authService.getCurrentUser();
-        Long tenantId = user != null ? user.getTenantId() : TenantContext.getTenantId();
+        if (user == null) return R.fail(401, "未登录");
+        Long tenantId = user.getTenantId();
         return R.ok(paymentService.listByTenant(tenantId));
     }
 

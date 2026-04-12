@@ -51,8 +51,9 @@ public class PaymentEventHandler {
             BigDecimal earning = paymentAmount.multiply(BigDecimal.valueOf(0.05))
                     .setScale(2, RoundingMode.HALF_UP);
             mentorship.setMenteeStatus("PAID");
-            mentorship.setMentorTotalEarnings(
-                    mentorship.getMentorTotalEarnings().add(earning));
+            BigDecimal cur1 = mentorship.getMentorTotalEarnings() != null
+                    ? mentorship.getMentorTotalEarnings() : BigDecimal.ZERO;
+            mentorship.setMentorTotalEarnings(cur1.add(earning));
             mentorshipMapper.updateById(mentorship);
             log.info("师徒收益: 师傅={} 获得首付收益¥{}", mentorship.getMentorUserId(), earning);
         }
@@ -75,8 +76,9 @@ public class PaymentEventHandler {
             mentorship.setMenteeStatus("RENEWED");
             BigDecimal earning = renewAmount.multiply(BigDecimal.valueOf(0.03))
                     .setScale(2, RoundingMode.HALF_UP);
-            mentorship.setMentorTotalEarnings(
-                    mentorship.getMentorTotalEarnings().add(earning));
+            BigDecimal cur2 = mentorship.getMentorTotalEarnings() != null
+                    ? mentorship.getMentorTotalEarnings() : BigDecimal.ZERO;
+            mentorship.setMentorTotalEarnings(cur2.add(earning));
             mentorshipMapper.updateById(mentorship);
             log.info("师徒续费收益: 师傅={} 获得¥{}", mentorship.getMentorUserId(), earning);
         }
