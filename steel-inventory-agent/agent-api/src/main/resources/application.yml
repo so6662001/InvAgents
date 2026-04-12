@@ -78,6 +78,15 @@ safety:
   scenario-weights: 0.5,0.8,1.5,0.8,0.5
   current-scenario-factors: 1.15,1.05,1.0,0.90,0.80
 
+# 阿里云OSS配置（协议文件和授权存证）
+oss:
+  endpoint: oss-cn-hangzhou.aliyuncs.com
+  bucket: steel-inventory-agreements
+  access-key-id: ''
+  access-key-secret: ''
+  base-path: agreements/
+  consent-path: consent-snapshots/
+
 # 通知通道配置
 notify:
   wework:

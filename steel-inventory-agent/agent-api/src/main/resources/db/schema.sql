@@ -895,3 +895,56 @@ CREATE TABLE mkt_feature_unlock (
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE INDEX uk_user_feature (user_id, feature_code)
 ) COMMENT '功能解锁进度';
+
+-- 49. 协议文档表
+CREATE TABLE sys_agreement (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    agreement_code VARCHAR(50) NOT NULL,
+    agreement_name VARCHAR(100) NOT NULL,
+    version VARCHAR(20) NOT NULL,
+    oss_content_url VARCHAR(500) COMMENT 'OSS Markdown地址',
+    oss_pdf_url VARCHAR(500) COMMENT 'OSS PDF地址',
+    oss_changelog_url VARCHAR(500) COMMENT 'OSS修改说明地址',
+    content_hash VARCHAR(64) COMMENT 'SHA256哈希',
+    summary_of_changes VARCHAR(500) COMMENT '修改摘要',
+    effective_date DATE,
+    require_reconsent INT DEFAULT 1,
+    consent_level VARCHAR(20) DEFAULT 'ENTERPRISE' COMMENT 'ENTERPRISE/EMPLOYEE',
+    mandatory INT DEFAULT 1 COMMENT '1=强制 0=可选',
+    status VARCHAR(20) DEFAULT 'DRAFT',
+    publisher VARCHAR(50),
+    publish_time DATETIME,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_code_status (agreement_code, status)
+) COMMENT '协议文档(版本化,只增不删)';
+
+-- 预置协议
+INSERT INTO sys_agreement (agreement_code, agreement_name, version, summary_of_changes, effective_date, require_reconsent, consent_level, mandatory, status, publish_time, content_hash) VALUES
+('SERVICE_AGREEMENT', '用户服务协议', 'v1.0', '初始版本', '2026-02-23', 1, 'ENTERPRISE', 1, 'PUBLISHED', NOW(), ''),
+('PRIVACY_POLICY', '隐私政策', 'v1.0', '初始版本', '2026-02-23', 1, 'ENTERPRISE', 1, 'PUBLISHED', NOW(), ''),
+('DATA_CONSENT_ALGORITHM', '算法优化数据授权', 'v1.0', '初始版本', '2026-02-23', 0, 'ENTERPRISE', 0, 'PUBLISHED', NOW(), ''),
+('DATA_CONSENT_INDUSTRY', '行业数据贡献授权', 'v1.0', '初始版本', '2026-02-23', 0, 'ENTERPRISE', 0, 'PUBLISHED', NOW(), ''),
+('DATA_CONSENT_CASE', '案例展示授权', 'v1.0', '初始版本', '2026-02-23', 0, 'ENTERPRISE', 0, 'PUBLISHED', NOW(), ''),
+('EMPLOYEE_USAGE_POLICY', '员工使用规范', 'v1.0', '初始版本', '2026-02-23', 0, 'EMPLOYEE', 1, 'PUBLISHED', NOW(), '');
+
+-- 50. 授权存证表
+CREATE TABLE sys_user_consent (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    user_role VARCHAR(30),
+    agreement_code VARCHAR(50) NOT NULL,
+    agreement_version VARCHAR(20),
+    agreement_id BIGINT,
+    content_hash VARCHAR(64),
+    action VARCHAR(20) NOT NULL COMMENT 'AGREE/REVOKE',
+    consent_scope VARCHAR(20) DEFAULT 'ENTERPRISE' COMMENT 'ENTERPRISE/PERSONAL',
+    password_verified INT DEFAULT 0,
+    consent_time DATETIME NOT NULL,
+    ip_address VARCHAR(50),
+    device_info VARCHAR(200),
+    oss_snapshot_url VARCHAR(500),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant_user (tenant_id, user_id),
+    INDEX idx_agreement (agreement_code, agreement_version)
+) COMMENT '授权存证(只增不改不删)';

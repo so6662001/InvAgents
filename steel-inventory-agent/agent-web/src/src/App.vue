@@ -3,6 +3,7 @@
     <GuideTour />
     <PageTooltip />
     <HelpPanel />
+    <AgreementConsent />
     <!-- PC端布局 -->
     <template v-if="!isMobile">
       <el-container class="full-height">
@@ -184,6 +185,7 @@ import { useRoute } from 'vue-router'
 import GuideTour from '@/components/GuideTour.vue'
 import PageTooltip from '@/components/PageTooltip.vue'
 import HelpPanel from '@/components/HelpPanel.vue'
+import AgreementConsent from '@/components/AgreementConsent.vue'
 import { hasPerm, getToken } from '@/utils/auth'
 
 const route = useRoute()
