@@ -3,8 +3,8 @@
     <div class="section-title">单规格快速查价</div>
 
     <el-card shadow="hover" style="margin-bottom:16px">
-      <div style="display:flex;gap:12px;align-items:center">
-        <el-input v-model="keyword" placeholder="输入规格关键字，如：20×20 壁厚1.0 / Φ16 / Q235B 3.0" clearable style="flex:1;max-width:500px;font-size:16px" @keyup.enter="search" size="large">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <el-input v-model="keyword" placeholder="输入规格关键字，如：20×20 / Φ16 / Q235B" clearable style="flex:1;min-width:200px;font-size:16px" @keyup.enter="search" size="large">
           <template #prefix><el-icon><Search /></el-icon></template>
         </el-input>
         <el-button type="primary" size="large" @click="search" :loading="loading">查价</el-button>

@@ -100,8 +100,8 @@ const fmtAmt = (v) => v ? Number(v).toLocaleString('zh-CN') : '0'
 const planLabel = (p) => ({BASIC:'基础版',PRO:'专业版',ENTERPRISE:'企业版'}[p]||p)
 </script>
 <style scoped>
-.calc-page { min-height: 80vh; }
-.calc-container { max-width: 560px; margin: 0 auto; }
+.calc-page { min-height: 80vh; padding: 0 12px; }
+.calc-container { max-width: 560px; margin: 0 auto; width: 100%; }
 .result-card { text-align:center; padding:24px; background:linear-gradient(135deg,#409eff,#67c23a); border-radius:12px; color:#fff; margin-bottom:20px; }
 .total-save { font-size:14px; opacity:0.9; }
 .total-amount { font-size:36px; font-weight:800; margin-top:8px; }

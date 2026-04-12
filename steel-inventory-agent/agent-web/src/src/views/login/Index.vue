@@ -40,7 +40,7 @@ const doLogin = async () => {
 </script>
 <style scoped>
 .login-page { display:flex; align-items:center; justify-content:center; height:100vh; background:linear-gradient(135deg,#1d1e2c 0%,#2d3a55 100%); }
-.login-card { width:380px; padding:40px; background:#fff; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.3); }
+.login-card { width:100%; max-width:380px; padding:40px 24px; background:#fff; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.3); margin:0 16px; box-sizing:border-box; }
 .login-card h2 { text-align:center; margin:0 0 4px; color:#303133; }
 .login-card .sub { text-align:center; color:#909399; font-size:13px; margin-bottom:24px; }
 .hint { text-align:center; color:#c0c4cc; font-size:12px; margin-top:16px; }

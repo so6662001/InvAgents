@@ -169,6 +169,10 @@ onMounted(loadLogs)
 
 <style lang="scss" scoped>
 .sync-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+@media (max-width: 768px) {
+  .sync-card { min-width: 100%; }
+  .result-row { flex-wrap: wrap; gap: 6px; }
+}
 .sync-card {
   flex: 1; min-width: 200px; padding: 16px; background: #f5f7fa; border-radius: 8px;
   .sync-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }

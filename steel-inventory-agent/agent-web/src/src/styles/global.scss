@@ -65,6 +65,23 @@ html, body, #app {
   align-items: center;
 }
 
+// 通用表格横向滚动容器
+.el-table {
+  width: 100%;
+}
+
+// 通用弹窗响应式
+.el-dialog {
+  max-width: 94vw !important;
+}
+
+// 通用flex容器防溢出
+.filter-bar, .batch-row, .result-row, .group-header,
+.referral-stats, .unlock-header, .trend-detail,
+.dep-specs, .action-bar, .quick-actions {
+  flex-wrap: wrap;
+}
+
 // Mobile responsive
 @media (max-width: 768px) {
   .stat-card {
@@ -81,10 +98,60 @@ html, body, #app {
   .filter-bar {
     flex-direction: column;
     gap: 8px;
-    .el-input, .el-select { width: 100% !important; }
+    .el-input, .el-select, .el-date-picker { width: 100% !important; }
+    .el-button { width: 100%; }
   }
 
   .el-table {
     font-size: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
+
+  // 弹窗全宽
+  .el-dialog {
+    width: 96vw !important;
+    max-width: 96vw !important;
+    margin: 8px auto !important;
+  }
+
+  // el-row中的el-col在移动端全宽
+  .el-col-8, .el-col-12, .el-col-6 {
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+
+  // el-descriptions移动端单列
+  .el-descriptions { --el-descriptions-table-border: none; }
+  .el-descriptions__body .el-descriptions__cell { display: block; width: 100% !important; }
+
+  // el-form inline移动端堆叠
+  .el-form--inline .el-form-item {
+    display: block;
+    width: 100%;
+    margin-right: 0 !important;
+  }
+  .el-form--inline .el-form-item__content {
+    width: 100%;
+  }
+
+  // 页面内的flex行
+  .batch-row, .result-row, .sync-actions, .quick-actions,
+  .price-row, .cat-trends, .trend-detail, .dep-specs,
+  .msg-header, .group-header, .ag-header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  // 分页器
+  .pagination-wrapper {
+    justify-content: center;
+  }
+  .el-pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  // 输入框数字控件
+  .el-input-number { width: 100% !important; }
 }

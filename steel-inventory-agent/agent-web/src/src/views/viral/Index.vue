@@ -168,7 +168,7 @@ onMounted(() => { loadGroups(); loadShares(); loadUnlocks(); loadMentees() })
 .bargain-share { margin-top:16px; }
 .referral-card { text-align:center; }
 .referral-level { font-size:18px; font-weight:600; margin-bottom:12px; }
-.referral-stats { display:flex; justify-content:center; gap:40px; margin-bottom:16px; }
+.referral-stats { display:flex; justify-content:center; gap:40px; margin-bottom:16px; flex-wrap:wrap; }
 .referral-stats div { text-align:center; }
 .referral-stats b { display:block; font-size:24px; color:#409eff; }
 .referral-stats span { font-size:12px; color:#909399; }

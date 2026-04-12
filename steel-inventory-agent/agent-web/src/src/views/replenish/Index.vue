@@ -222,9 +222,13 @@ const loadTagType = (s) => ({ FULL: 'success', NEAR_FULL: 'warning', PARTIAL: 'i
 .trend-flat { border-left: 3px solid #909399; }
 .trend-down { border-left: 3px solid #67c23a; }
 .trend-down-strong { border-left: 3px solid #409eff; }
-.batch-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid #f2f2f2;
+.batch-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid #f2f2f2; flex-wrap: wrap;
   .batch-producer { font-weight: 600; }
   .batch-weight { color: #409eff; }
+}
+@media (max-width: 768px) {
+  .action-bar { flex-direction: column; .el-button { width: 100%; } }
+  .load-tip { font-size: 12px; }
 }
 .load-FULL { color: #67c23a; }
 .load-NEAR_FULL { color: #e6a23c; }

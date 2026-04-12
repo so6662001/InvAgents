@@ -153,9 +153,14 @@ onMounted(load)
 <style lang="scss" scoped>
 .risk-dashboard { max-width: 900px; margin: 0 auto; }
 .dashboard-header {
-  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
   h2 { margin: 0; font-size: 20px; }
   .sub-title { color: #909399; font-size: 13px; }
+}
+@media (max-width: 768px) {
+  .dashboard-header { h2 { font-size: 17px; } .sub-title { display: none; } }
+  .trend-detail { flex-wrap: wrap; }
+  .dep-specs { flex-wrap: wrap; }
 }
 .dash-card { margin-bottom: 16px; }
 .card-title { font-weight: 600; }
