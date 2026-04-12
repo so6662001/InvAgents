@@ -32,6 +32,16 @@ export default defineConfig({
   },
   build: {
     outDir: '../dist',
-    assetsDir: 'static'
+    assetsDir: 'static',
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-vue': ['vue', 'vue-router', 'pinia'],
+          'vendor-element': ['element-plus', '@element-plus/icons-vue'],
+          'vendor-axios': ['axios']
+        }
+      }
+    }
   }
 })

@@ -71,6 +71,7 @@ public class AuthService {
         return tid != null ? (Long) tid : null;
     }
 
+    @org.springframework.cache.annotation.Cacheable(value = "user_perms", key = "#user.id", unless = "#result.isEmpty()")
     public List<String> getUserPermissions(SysUser user) {
         SysRole role = roleMapper.selectOne(
                 new LambdaQueryWrapper<SysRole>()

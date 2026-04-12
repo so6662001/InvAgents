@@ -12,9 +12,9 @@ spring:
     username: root
     password: root
     druid:
-      initial-size: 10
-      min-idle: 10
-      max-active: 50
+      initial-size: 20
+      min-idle: 20
+      max-active: 200
       max-wait: 60000
       time-between-eviction-runs-millis: 60000
       min-evictable-idle-time-millis: 300000
@@ -22,6 +22,26 @@ spring:
       test-while-idle: true
       test-on-borrow: false
       test-on-return: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+      lettuce:
+        pool:
+          max-active: 100
+          max-idle: 50
+          min-idle: 20
+          max-wait: 3000ms
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000
+      key-prefix: 'steel:'
+      use-key-prefix: true
 
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss

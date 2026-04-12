@@ -10,6 +10,7 @@ import com.steelai.service.safety.SafetyStockService;
 import com.steelai.service.riskcontrol.RiskControlService;
 import com.steelai.service.stats.MonthlyStatsService;
 import com.steelai.service.sync.ErpSyncService;
+import com.steelai.common.util.RedisLock;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -33,12 +34,14 @@ public class InventoryScheduler {
     private final MonthlyStatsService monthlyStatsService;
     private final RiskControlService riskControlService;
     private final ErpSyncService erpSyncService;
+    private final RedisLock redisLock;
 
     /**
      * 每日凌晨0:30 - ERP全量同步（商品+库存）+ 增量同步（近2天单据）
      */
     @Scheduled(cron = "0 30 0 * * ?")
     public void dailyErpSync() {
+        if (!redisLock.tryLock("sched:erp_sync", 3600)) { log.info("ERP同步已被其他实例锁定"); return; }
         log.info("========== 开始ERP每日同步任务 ==========");
         forEachTenant(tenant -> {
             if (tenant.getErpType() == null || tenant.getErpType().isEmpty()) return;
@@ -74,6 +77,7 @@ public class InventoryScheduler {
      */
     @Scheduled(cron = "0 30 1 * * ?")
     public void dailyRiskCalculation() {
+        if (!redisLock.tryLock("sched:risk_calc", 3600)) { log.info("风控计算已被其他实例锁定"); return; }
         log.info("========== 开始风控每日计算任务 ==========");
         forEachTenant(tenant -> {
             TenantContext.setTenantId(tenant.getId());
@@ -92,6 +96,7 @@ public class InventoryScheduler {
      */
     @Scheduled(cron = "0 0 2 * * ?")
     public void dailyCheck() {
+        if (!redisLock.tryLock("sched:daily_check", 3600)) { log.info("库存检测已被其他实例锁定"); return; }
         log.info("========== 开始每日库存检测任务 ==========");
         forEachTenant(tenant -> {
             TenantContext.setTenantId(tenant.getId());
@@ -133,6 +138,7 @@ public class InventoryScheduler {
      */
     @Scheduled(cron = "0 0 3 ? * MON")
     public void weeklySafetyStockCalc() {
+        if (!redisLock.tryLock("sched:safety_calc", 7200)) { log.info("安全库存计算已被其他实例锁定"); return; }
         log.info("========== 开始安全库存周期计算任务 ==========");
         forEachTenant(tenant -> {
             TenantContext.setTenantId(tenant.getId());
