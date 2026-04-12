@@ -695,3 +695,120 @@ CREATE TABLE analytics_feature_daily (
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE INDEX uk_tenant_date_event (tenant_id, stat_date, event_name)
 ) COMMENT '功能使用日统计';
+
+-- 37. 算账结果记录表
+CREATE TABLE mkt_calculator_result (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT DEFAULT 0,
+    user_id VARCHAR(50),
+    stock_qty DECIMAL(14,4) COMMENT '库存量(吨)',
+    monthly_purchase DECIMAL(14,4) COMMENT '月采购量',
+    supplier_count INT COMMENT '供应商数',
+    monthly_trips INT COMMENT '月发车次数',
+    save_price_drop DECIMAL(16,2) COMMENT '避免跌价',
+    save_comparison DECIMAL(16,2) COMMENT '比价节省',
+    save_freight DECIMAL(16,2) COMMENT '运费节省',
+    save_efficiency DECIMAL(16,2) COMMENT '效率提升',
+    total_save DECIMAL(16,2) COMMENT '年省总额',
+    recommended_plan VARCHAR(20) COMMENT '推荐版本',
+    plan_cost DECIMAL(16,2) COMMENT '年费',
+    roi DECIMAL(8,2) COMMENT 'ROI倍数',
+    payback_days INT COMMENT '回本天数',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant (tenant_id)
+) COMMENT '算账结果';
+
+-- 38. 分享记录表
+CREATE TABLE mkt_share_record (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    share_code VARCHAR(32) NOT NULL,
+    sharer_user_id BIGINT,
+    sharer_tenant_id BIGINT,
+    template_code VARCHAR(10) COMMENT 'T1-T5',
+    share_type VARCHAR(20) COMMENT 'CALCULATOR/HEALTH/CASE/INVITE',
+    share_url VARCHAR(300),
+    invitee_user_id BIGINT,
+    invitee_tenant_id BIGINT,
+    invitee_status VARCHAR(20) DEFAULT 'CREATED' COMMENT 'CREATED/CLICKED/REGISTERED/TRIAL/PAID',
+    sharer_points INT DEFAULT 0 COMMENT '分享者已得积分',
+    invitee_points INT DEFAULT 0 COMMENT '被邀请者已得积分',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_code (share_code),
+    INDEX idx_sharer (sharer_user_id)
+) COMMENT '分享记录';
+
+-- 39. 案例表
+CREATE TABLE mkt_case_study (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT COMMENT '案例来源租户',
+    title VARCHAR(200),
+    industry VARCHAR(50),
+    scale VARCHAR(20) COMMENT 'SMALL/MEDIUM/LARGE',
+    plan_type VARCHAR(20),
+    highlight_tags VARCHAR(200),
+    content TEXT COMMENT 'Markdown正文',
+    metrics_json TEXT COMMENT '效果指标JSON',
+    customer_quote VARCHAR(500),
+    status VARCHAR(20) DEFAULT 'DRAFT',
+    auto_generated INT DEFAULT 0,
+    reviewer VARCHAR(50),
+    review_time DATETIME,
+    publish_time DATETIME,
+    view_count INT DEFAULT 0,
+    share_count INT DEFAULT 0,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_status (status),
+    INDEX idx_industry_scale (industry, scale)
+) COMMENT '成功案例';
+
+-- 40. 消息模板表
+CREATE TABLE mkt_message_template (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    template_code VARCHAR(50) NOT NULL,
+    template_name VARCHAR(100),
+    msg_type VARCHAR(20) COMMENT 'DAILY_REPORT/DEPRECIATION_ALERT/PRICE_ALERT/WEEKLY_REPORT/UPGRADE_GUIDE',
+    channel VARCHAR(20) COMMENT 'WEWORK/WECHAT/INAPP/SMS',
+    title_template VARCHAR(200),
+    content_template TEXT COMMENT '内容模板(支持{变量})',
+    enabled INT DEFAULT 1,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_code (template_code)
+) COMMENT '消息模板';
+
+-- 41. 消息发送日志表
+CREATE TABLE mkt_message_log (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT,
+    user_id BIGINT,
+    template_code VARCHAR(50),
+    channel VARCHAR(20),
+    title VARCHAR(200),
+    content TEXT,
+    msg_type VARCHAR(20),
+    status VARCHAR(20) DEFAULT 'SENT' COMMENT 'SENT/DELIVERED/READ/FAILED',
+    clicked INT DEFAULT 0,
+    send_time DATETIME,
+    read_time DATETIME,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant_user (tenant_id, user_id),
+    INDEX idx_send_time (send_time)
+) COMMENT '消息发送日志';
+
+-- 42. 用户消息偏好表
+CREATE TABLE mkt_user_preference (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT,
+    user_id BIGINT,
+    daily_report INT DEFAULT 1 COMMENT '每日速报',
+    depreciation_alert INT DEFAULT 1 COMMENT '贬值预警',
+    price_alert INT DEFAULT 1 COMMENT '价格异动',
+    weekly_report INT DEFAULT 1 COMMENT '周度报告',
+    preferred_channel VARCHAR(20) DEFAULT 'INAPP' COMMENT 'WEWORK/WECHAT/INAPP',
+    push_start_hour INT DEFAULT 8,
+    push_end_hour INT DEFAULT 18,
+    no_weekend INT DEFAULT 0,
+    mute_until DATE COMMENT '免打扰截止日',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_tenant_user (tenant_id, user_id)
+) COMMENT '用户消息偏好';

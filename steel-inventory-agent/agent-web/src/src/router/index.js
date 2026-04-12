@@ -33,6 +33,9 @@ const routes = [
   { path: '/tenant', component: () => import('@/views/tenant/Index.vue'), meta: { perm: 'tenant:view' } },
   { path: '/sync', component: () => import('@/views/sync/Index.vue'), meta: { perm: 'sync:view' } },
   { path: '/analytics', component: () => import('@/views/analytics/Index.vue'), meta: { perm: 'analytics:view' } },
+  { path: '/calculator', component: () => import('@/views/calculator/Index.vue'), meta: { public: true } },
+  { path: '/cases', component: () => import('@/views/cases/Index.vue'), meta: { public: true } },
+  { path: '/messages', component: () => import('@/views/messages/Index.vue') },
   { path: '/users', component: () => import('@/views/users/Index.vue'), meta: { perm: 'tenant:view' } },
   { path: '/:pathMatch(.*)*', component: () => import('@/views/error/NotFound.vue'), meta: { public: true } }
 ]

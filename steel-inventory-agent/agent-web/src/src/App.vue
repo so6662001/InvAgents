@@ -59,6 +59,18 @@
               <el-icon><Bell /></el-icon>
               <span>预警中心</span>
             </el-menu-item>
+            <el-menu-item index="/messages">
+              <el-icon><ChatDotRound /></el-icon>
+              <span>消息中心</span>
+            </el-menu-item>
+            <el-menu-item index="/cases">
+              <el-icon><Trophy /></el-icon>
+              <span>案例中心</span>
+            </el-menu-item>
+            <el-menu-item index="/calculator">
+              <el-icon><Coin /></el-icon>
+              <span>算账工具</span>
+            </el-menu-item>
             <el-menu-item index="/quick-price">
               <el-icon><Search /></el-icon>
               <span>快速查价</span>
@@ -200,7 +212,10 @@ const routeTitles = {
   '/sync': 'ERP同步',
   '/users': '用户管理',
   '/analytics': '行为分析',
-  '/login': '登录'
+  '/login': '登录',
+  '/calculator': '算账工具',
+  '/cases': '案例中心',
+  '/messages': '消息中心'
 }
 const routeTitle = computed(() => routeTitles[route.path] || '首页')
 
