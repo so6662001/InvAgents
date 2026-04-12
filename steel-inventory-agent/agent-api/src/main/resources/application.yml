@@ -78,6 +78,13 @@ safety:
   scenario-weights: 0.5,0.8,1.5,0.8,0.5
   current-scenario-factors: 1.15,1.05,1.0,0.90,0.80
 
+# 微信开放平台配置（扫码登录）
+wx:
+  open:
+    app-id: ''
+    app-secret: ''
+    redirect-uri: ''
+
 # 阿里云OSS配置（协议文件和授权存证）
 oss:
   endpoint: oss-cn-hangzhou.aliyuncs.com

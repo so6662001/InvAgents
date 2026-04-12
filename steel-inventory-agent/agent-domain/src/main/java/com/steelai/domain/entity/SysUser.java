@@ -28,6 +28,11 @@ public class SysUser {
 
     private String supplierIds;
 
+    private String wxOpenid;
+    private String wxUnionid;
+    private String wxNickname;
+    private String wxAvatar;
+
     private Integer status;
 
     private LocalDateTime lastLoginTime;

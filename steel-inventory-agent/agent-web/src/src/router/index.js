@@ -4,6 +4,7 @@ import { trackPageView, updatePageDuration } from '@/utils/tracker'
 
 const routes = [
   { path: '/login', component: () => import('@/views/login/Index.vue'), meta: { public: true } },
+  { path: '/wx-callback', redirect: to => ({ path: '/login', query: { code: to.query.code, state: to.query.state } }) },
   { path: '/', redirect: '/risk-control' },
   { path: '/risk-control', component: () => import('@/views/riskcontrol/Index.vue'), meta: { perm: 'risk:view' } },
   { path: '/dashboard', component: () => import('@/views/dashboard/Index.vue'), meta: { perm: 'inventory:view' } },
