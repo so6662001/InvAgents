@@ -6,6 +6,7 @@ import com.steelai.common.tenant.TenantContext;
 import com.steelai.domain.entity.*;
 import com.steelai.service.auth.AuthService;
 import com.steelai.service.growth.*;
+import java.math.BigDecimal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class GrowthController {
     private final CaseStudyService caseService;
     private final MessageService messageService;
     private final AuthService authService;
+    private final PaymentEventHandler paymentEventHandler;
 
     // ---- 算账模板 ----
     @Operation(summary = "计算ROI")
@@ -160,6 +162,25 @@ public class GrowthController {
     @PostMapping("/messages/preference")
     public R<Void> savePreference(@RequestBody UserPreference pref) {
         messageService.updatePreference(pref);
+        return R.ok();
+    }
+
+    // ---- 付费事件（支付回调调用）----
+
+    @Operation(summary = "触发付费事件（分配裂变利益）")
+    @PostMapping("/payment/notify")
+    @RequirePermission("tenant:edit")
+    public R<Void> onPayment(@RequestParam Long userId, @RequestParam Long tenantId,
+                              @RequestParam BigDecimal amount) {
+        paymentEventHandler.onPayment(userId, tenantId, amount);
+        return R.ok();
+    }
+
+    @Operation(summary = "触发续费事件（师徒续费分成）")
+    @PostMapping("/renewal/notify")
+    @RequirePermission("tenant:edit")
+    public R<Void> onRenewal(@RequestParam Long userId, @RequestParam BigDecimal amount) {
+        paymentEventHandler.onRenewal(userId, amount);
         return R.ok();
     }
 }

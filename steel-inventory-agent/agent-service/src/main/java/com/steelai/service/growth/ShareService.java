@@ -63,7 +63,7 @@ public class ShareService {
     }
 
     /**
-     * 被邀请人付费：分享者得500积分
+     * 被邀请人付费：分享者得500积分 + 师徒制首付收益
      */
     public void onInviteePaid(String shareCode) {
         ShareRecord r = getByCode(shareCode);
@@ -74,6 +74,19 @@ public class ShareService {
         callPointsApi(r.getSharerUserId(), 500, "邀请好友购买", "INVITE_PURCHASE");
 
         shareMapper.updateById(r);
+
+        log.info("付费裂变触发: 分享者={} 获得500积分, 被邀请人={}", r.getSharerUserId(), r.getInviteeUserId());
+    }
+
+    /**
+     * 根据被邀请人userId查找对应的分享码（用于付费时回溯分享关系）
+     */
+    public ShareRecord findByInvitee(Long inviteeUserId) {
+        return shareMapper.selectOne(
+                new LambdaQueryWrapper<ShareRecord>()
+                        .eq(ShareRecord::getInviteeUserId, inviteeUserId)
+                        .orderByDesc(ShareRecord::getCreateTime)
+                        .last("LIMIT 1"));
     }
 
     public List<ShareRecord> listBySharer(Long sharerUserId) {

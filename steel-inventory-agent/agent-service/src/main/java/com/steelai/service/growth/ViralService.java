@@ -62,6 +62,16 @@ public class ViralService {
         groupMapper.updateById(g);
     }
 
+    /**
+     * 如果分享码对应一个开放的拼团，自动加入
+     */
+    public void joinGroupIfOpen(String code, Long userId, Long tenantId, String companyName) {
+        GroupBuy g = getGroup(code);
+        if (g != null && "OPEN".equals(g.getStatus())) {
+            joinGroup(code, userId, tenantId, companyName);
+        }
+    }
+
     public List<GroupBuy> listOpenGroups() {
         return groupMapper.selectList(new LambdaQueryWrapper<GroupBuy>()
                 .eq(GroupBuy::getStatus, "OPEN").gt(GroupBuy::getExpireTime, LocalDateTime.now())

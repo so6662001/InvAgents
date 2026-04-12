@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.steelai.domain.entity.SysUser;
 import com.steelai.domain.mapper.SysUserMapper;
 import com.steelai.service.growth.ShareService;
+import com.steelai.service.growth.ViralService;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +36,7 @@ public class WxAuthService {
 
     private final SysUserMapper userMapper;
     private final ShareService shareService;
+    private final ViralService viralService;
     private final RestTemplate restTemplate = new RestTemplate();
 
     /**
@@ -128,12 +130,37 @@ public class WxAuthService {
         StpUtil.getSession().set("user", newUser);
         StpUtil.getSession().set("tenantId", newUser.getTenantId());
 
-        // Step 5: 关联分享码（双方送积分）
+        // Step 5: 关联分享码 — 触发全部裂变机制
         if (shareCode != null && !shareCode.isEmpty()) {
             try {
+                // 5a. 邀请奖励：双方各得100积分
                 shareService.onInviteeRegistered(shareCode, newUser.getId(), newUser.getTenantId());
+
+                // 5b. 师徒制绑定：分享者自动成为师傅
+                var shareRecord = shareService.getByCode(shareCode);
+                if (shareRecord != null && shareRecord.getSharerUserId() != null) {
+                    viralService.bindMentor(shareRecord.getSharerUserId(),
+                            newUser.getId(), newUser.getTenantId());
+                    log.info("师徒绑定: 师傅={}, 徒弟={}", shareRecord.getSharerUserId(), newUser.getId());
+                }
+
+                // 5c. 功能解锁：推进分享者的"邀请N人注册"任务
+                if (shareRecord != null && shareRecord.getSharerUserId() != null) {
+                    viralService.incrementProgress(shareRecord.getSharerUserId(), "safety_view");
+                    viralService.incrementProgress(shareRecord.getSharerUserId(), "market_history");
+                    log.info("功能解锁进度推进: 分享者={}", shareRecord.getSharerUserId());
+                }
+
+                // 5d. 拼团：如果分享码对应拼团，自动加入
+                if ("GROUP".equals(shareRecord != null ? shareRecord.getShareType() : "")) {
+                    // shareCode可能同时是groupCode
+                    viralService.joinGroupIfOpen(shareCode, newUser.getId(),
+                            newUser.getTenantId(), nickname);
+                    log.info("拼团自动加入: code={}, 用户={}", shareCode, newUser.getId());
+                }
+
             } catch (Exception e) {
-                log.warn("分享积分发放失败: {}", e.getMessage());
+                log.warn("裂变关联处理异常(不影响注册): {}", e.getMessage());
             }
         }
 
