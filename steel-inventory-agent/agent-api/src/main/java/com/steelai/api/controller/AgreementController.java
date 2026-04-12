@@ -1,5 +1,6 @@
 package com.steelai.api.controller;
 
+import com.steelai.common.config.RequirePermission;
 import com.steelai.common.model.R;
 import com.steelai.domain.entity.Agreement;
 import com.steelai.domain.entity.UserConsent;
@@ -80,12 +81,14 @@ public class AgreementController {
 
     @Operation(summary = "管理：协议列表")
     @GetMapping("/admin/list")
+    @RequirePermission("tenant:view")
     public R<List<Agreement>> adminList() {
         return R.ok(agreementService.listAll());
     }
 
     @Operation(summary = "管理：发布新版本")
     @PostMapping("/admin/publish")
+    @RequirePermission("tenant:edit")
     public R<Agreement> publish(@RequestBody PublishRequest req) {
         return R.ok(agreementService.publishNewVersion(
                 req.getCode(), req.getVersion(), req.getContent(),

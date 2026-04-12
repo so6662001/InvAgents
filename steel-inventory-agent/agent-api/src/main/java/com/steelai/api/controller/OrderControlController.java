@@ -36,6 +36,12 @@ public class OrderControlController {
     @Operation(summary = "开单校验（ERP调用）：检查销售价是否低于成本价")
     @PostMapping("/check")
     public R<CheckResult> check(@RequestBody CheckRequest req) {
+        if (req.getProductCode() == null || req.getProductCode().isEmpty()) {
+            return R.fail(400, "商品编码不能为空");
+        }
+        if (req.getSellPrice() == null) {
+            return R.fail(400, "销售单价不能为空");
+        }
         Long tenantId = TenantContext.getTenantId();
 
         Product product = productMapper.selectOne(

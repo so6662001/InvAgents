@@ -40,6 +40,13 @@ public class NotifyDispatcher {
      */
     public boolean dispatch(NotifyMessage message) {
         UserPreference pref = messageService.getPreference(message.getTenantId(), message.getUserId());
+        if (pref == null) {
+            pref = new UserPreference();
+            pref.setPushStartHour(8);
+            pref.setPushEndHour(18);
+            pref.setNoWeekend(0);
+            pref.setPreferredChannel("INAPP");
+        }
 
         // 时段检查
         if (!isInPushWindow(pref)) {

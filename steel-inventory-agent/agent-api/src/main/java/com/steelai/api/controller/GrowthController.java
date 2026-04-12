@@ -1,5 +1,6 @@
 package com.steelai.api.controller;
 
+import com.steelai.common.config.RequirePermission;
 import com.steelai.common.model.R;
 import com.steelai.common.tenant.TenantContext;
 import com.steelai.domain.entity.*;
@@ -75,7 +76,8 @@ public class GrowthController {
     @GetMapping("/cases/{id}")
     public R<CaseStudy> caseDetail(@PathVariable Long id) {
         caseService.incrementView(id);
-        return R.ok();
+        return R.ok(caseService.listAll().stream()
+                .filter(c -> c.getId().equals(id)).findFirst().orElse(null));
     }
 
     @Operation(summary = "创建案例(管理员)")
@@ -94,6 +96,7 @@ public class GrowthController {
 
     @Operation(summary = "审核通过")
     @PostMapping("/cases/{id}/approve")
+    @RequirePermission("tenant:edit")
     public R<Void> approveCase(@PathVariable Long id) {
         caseService.approve(id, "admin");
         return R.ok();
@@ -101,6 +104,7 @@ public class GrowthController {
 
     @Operation(summary = "审核驳回")
     @PostMapping("/cases/{id}/reject")
+    @RequirePermission("tenant:edit")
     public R<Void> rejectCase(@PathVariable Long id) {
         caseService.reject(id, "admin");
         return R.ok();

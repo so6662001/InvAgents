@@ -110,6 +110,16 @@ public class AgreementService {
             throw new BizException(403, "仅企业管理员可代表企业签署协议");
         }
 
+        // 密码二次验证
+        if (req.getPassword() == null || req.getPassword().isEmpty()) {
+            throw new BizException("企业级签署需要密码验证");
+        }
+        try {
+            authService.login(user.getUsername(), req.getPassword());
+        } catch (Exception e) {
+            throw new BizException("密码验证失败");
+        }
+
         Long tenantId = user.getTenantId();
 
         for (String code : req.getAgreementCodes()) {
@@ -205,7 +215,8 @@ public class AgreementService {
      * 企业授权状态
      */
     public List<Map<String, Object>> getTenantStatus() {
-        Long tenantId = TenantContext.getTenantId();
+        SysUser user = authService.getCurrentUser();
+        Long tenantId = user != null ? user.getTenantId() : TenantContext.getTenantId();
         List<Agreement> published = agreementMapper.selectList(
                 new LambdaQueryWrapper<Agreement>()
                         .eq(Agreement::getStatus, "PUBLISHED")
@@ -228,7 +239,8 @@ public class AgreementService {
      * 授权历史
      */
     public List<UserConsent> getHistory() {
-        Long tenantId = TenantContext.getTenantId();
+        SysUser user = authService.getCurrentUser();
+        Long tenantId = user != null ? user.getTenantId() : TenantContext.getTenantId();
         return consentMapper.selectList(
                 new LambdaQueryWrapper<UserConsent>()
                         .eq(UserConsent::getTenantId, tenantId)

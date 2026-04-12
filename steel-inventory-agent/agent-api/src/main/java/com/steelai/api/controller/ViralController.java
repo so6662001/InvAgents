@@ -1,5 +1,6 @@
 package com.steelai.api.controller;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.steelai.common.model.R;
 import com.steelai.common.tenant.TenantContext;
 import com.steelai.domain.entity.*;
@@ -26,6 +27,7 @@ public class ViralController {
     @Operation(summary = "发起拼团")
     @PostMapping("/group/create")
     public R<GroupBuy> createGroup(@RequestParam String planType) {
+        StpUtil.checkLogin();
         SysUser user = authService.getCurrentUser();
         return R.ok(viralService.createGroup(planType, user != null ? user.getId() : 0L));
     }
@@ -39,6 +41,7 @@ public class ViralController {
     @Operation(summary = "加入拼团")
     @PostMapping("/group/{code}/join")
     public R<Void> joinGroup(@PathVariable String code, @RequestParam(required = false) String companyName) {
+        StpUtil.checkLogin();
         SysUser user = authService.getCurrentUser();
         Long tid = TenantContext.getTenantId() != null ? TenantContext.getTenantId() : 0L;
         viralService.joinGroup(code, user != null ? user.getId() : 0L, tid, companyName);
@@ -55,6 +58,7 @@ public class ViralController {
     @Operation(summary = "发起砍价")
     @PostMapping("/bargain/create")
     public R<Bargain> createBargain(@RequestParam(defaultValue = "2998") BigDecimal originalPrice) {
+        StpUtil.checkLogin();
         SysUser user = authService.getCurrentUser();
         return R.ok(viralService.createBargain(user != null ? user.getId() : 0L, originalPrice));
     }
@@ -75,6 +79,7 @@ public class ViralController {
     @Operation(summary = "绑定师徒关系")
     @PostMapping("/mentor/bind")
     public R<Void> bindMentor(@RequestParam Long mentorUserId, @RequestParam Long menteeUserId) {
+        StpUtil.checkLogin();
         Long tid = TenantContext.getTenantId() != null ? TenantContext.getTenantId() : 0L;
         viralService.bindMentor(mentorUserId, menteeUserId, tid);
         return R.ok();

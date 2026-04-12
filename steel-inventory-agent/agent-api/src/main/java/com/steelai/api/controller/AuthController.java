@@ -1,5 +1,6 @@
 package com.steelai.api.controller;
 
+import com.steelai.common.config.RequirePermission;
 import com.steelai.common.model.R;
 import com.steelai.domain.entity.SysRole;
 import com.steelai.domain.entity.SysUser;
@@ -57,6 +58,7 @@ public class AuthController {
 
     @Operation(summary = "创建用户")
     @PostMapping("/users")
+    @RequirePermission("tenant:edit")
     public R<Void> createUser(@RequestBody SysUser user) {
         authService.createUser(user);
         return R.ok();
@@ -64,6 +66,7 @@ public class AuthController {
 
     @Operation(summary = "启停用户")
     @PostMapping("/users/{id}/toggle")
+    @RequirePermission("tenant:edit")
     public R<Void> toggleUser(@PathVariable Long id) {
         authService.toggleUserStatus(id);
         return R.ok();
