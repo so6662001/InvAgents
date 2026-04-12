@@ -85,6 +85,10 @@ wx:
     app-secret: ''
     redirect-uri: ''
 
+# 支付安全配置
+payment:
+  hash-salt: ${PAYMENT_HASH_SALT:steel_pay_2026_secret}
+
 # 阿里云OSS配置（协议文件和授权存证）
 oss:
   endpoint: oss-cn-hangzhou.aliyuncs.com

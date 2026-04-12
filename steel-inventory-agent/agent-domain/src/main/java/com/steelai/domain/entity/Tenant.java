@@ -29,6 +29,11 @@ public class Tenant {
 
     private Integer status;
 
+    private String planType;
+    private java.time.LocalDate planStart;
+    private java.time.LocalDate planEnd;
+    private Integer maxUsers;
+
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 

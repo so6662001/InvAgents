@@ -13,6 +13,10 @@ CREATE TABLE sys_tenant (
     erp_type VARCHAR(50) COMMENT 'ERP类型：yonyou/kingdee/sap/custom',
     erp_config TEXT COMMENT 'ERP连接配置JSON',
     status INT DEFAULT 1 COMMENT '状态 1启用 0禁用',
+    plan_type VARCHAR(20) DEFAULT 'FREE_TRIAL' COMMENT '版本',
+    plan_start DATE COMMENT '版本生效起',
+    plan_end DATE COMMENT '版本到期日',
+    max_users INT DEFAULT 3 COMMENT '最大用户数',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_status (status)
@@ -952,3 +956,86 @@ CREATE TABLE sys_user_consent (
     INDEX idx_tenant_user (tenant_id, user_id),
     INDEX idx_agreement (agreement_code, agreement_version)
 ) COMMENT '授权存证(只增不改不删)';
+
+-- 51. 支付订单表
+CREATE TABLE pay_order (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    user_id BIGINT,
+    order_no VARCHAR(32) NOT NULL,
+    channel VARCHAR(20) COMMENT 'WECHAT/ALIPAY/BANK_TRANSFER/BANK_QR/NJ_BANK',
+    channel_order_no VARCHAR(64),
+    plan_type VARCHAR(20),
+    order_type VARCHAR(20) DEFAULT 'NEW' COMMENT 'NEW/RENEW/UPGRADE',
+    period_months INT DEFAULT 12,
+    amount DECIMAL(12,2) NOT NULL,
+    paid_amount DECIMAL(12,2),
+    discount_desc VARCHAR(200),
+    status VARCHAR(20) DEFAULT 'PENDING',
+    paid_time DATETIME,
+    expire_time DATETIME,
+    plan_start DATE,
+    plan_end DATE,
+    share_code VARCHAR(32),
+    group_code VARCHAR(32),
+    bargain_code VARCHAR(32),
+    record_hash VARCHAR(64) COMMENT 'SHA256防篡改哈希',
+    prev_hash VARCHAR(64) COMMENT '上一条哈希(链式)',
+    remark VARCHAR(200),
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_order_no (order_no),
+    INDEX idx_tenant (tenant_id),
+    INDEX idx_status (status)
+) COMMENT '支付订单';
+
+-- 52. 支付操作日志表(只追加)
+CREATE TABLE pay_order_log (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    order_id BIGINT NOT NULL,
+    order_no VARCHAR(32),
+    action VARCHAR(20) NOT NULL COMMENT 'CREATE/PAY/CONFIRM/REFUND/EXPIRE',
+    before_status VARCHAR(20),
+    after_status VARCHAR(20),
+    amount DECIMAL(12,2),
+    channel VARCHAR(20),
+    channel_order_no VARCHAR(64),
+    operator VARCHAR(50),
+    operator_ip VARCHAR(50),
+    record_hash VARCHAR(64),
+    raw_callback TEXT,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_order (order_id),
+    INDEX idx_order_no (order_no)
+) COMMENT '支付操作日志(只追加不删)';
+
+-- 53. 全局审计日志表
+CREATE TABLE sys_audit_log (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT,
+    user_id BIGINT,
+    username VARCHAR(50),
+    action VARCHAR(50) NOT NULL,
+    target_type VARCHAR(30),
+    target_id VARCHAR(50),
+    before_value TEXT,
+    after_value TEXT,
+    ip_address VARCHAR(50),
+    device_info VARCHAR(200),
+    risk_level VARCHAR(10) DEFAULT 'NORMAL',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_tenant_time (tenant_id, create_time),
+    INDEX idx_action (action),
+    INDEX idx_risk (risk_level)
+) COMMENT '审计日志(不可删)';
+
+-- 54. 支付渠道配置表
+CREATE TABLE pay_channel_config (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    channel VARCHAR(20) NOT NULL,
+    channel_name VARCHAR(50),
+    config_json TEXT,
+    enabled INT DEFAULT 1,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_channel (channel)
+) COMMENT '支付渠道配置';
