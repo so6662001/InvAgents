@@ -812,3 +812,86 @@ CREATE TABLE mkt_user_preference (
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE INDEX uk_tenant_user (tenant_id, user_id)
 ) COMMENT '用户消息偏好';
+
+-- 43. 拼团表
+CREATE TABLE mkt_group_buy (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    group_code VARCHAR(32) NOT NULL,
+    plan_type VARCHAR(20) NOT NULL COMMENT '拼的版本',
+    original_price DECIMAL(12,2),
+    group_price DECIMAL(12,2),
+    max_members INT DEFAULT 5,
+    current_members INT DEFAULT 0,
+    status VARCHAR(20) DEFAULT 'OPEN' COMMENT 'OPEN/SUCCESS/EXPIRED',
+    expire_time DATETIME,
+    creator_user_id BIGINT,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_code (group_code)
+) COMMENT '拼团';
+
+-- 44. 拼团成员表
+CREATE TABLE mkt_group_buy_member (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    group_id BIGINT NOT NULL,
+    user_id BIGINT,
+    tenant_id BIGINT,
+    company_name VARCHAR(200),
+    paid INT DEFAULT 0,
+    join_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_group (group_id)
+) COMMENT '拼团成员';
+
+-- 45. 砍价表
+CREATE TABLE mkt_bargain (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    bargain_code VARCHAR(32) NOT NULL,
+    user_id BIGINT,
+    original_price DECIMAL(12,2),
+    current_price DECIMAL(12,2),
+    floor_price DECIMAL(12,2) COMMENT '底价',
+    cut_count INT DEFAULT 0,
+    max_cuts INT DEFAULT 10,
+    status VARCHAR(20) DEFAULT 'ACTIVE' COMMENT 'ACTIVE/COMPLETED/EXPIRED',
+    expire_time DATETIME,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_code (bargain_code)
+) COMMENT '砍价';
+
+-- 46. 砍价记录表
+CREATE TABLE mkt_bargain_cut (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    bargain_id BIGINT NOT NULL,
+    helper_name VARCHAR(50),
+    helper_phone VARCHAR(20),
+    cut_amount DECIMAL(8,2),
+    cut_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_bargain (bargain_id)
+) COMMENT '砍价记录';
+
+-- 47. 师徒关系表
+CREATE TABLE mkt_mentorship (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    mentor_user_id BIGINT NOT NULL,
+    mentee_user_id BIGINT NOT NULL,
+    mentee_tenant_id BIGINT,
+    mentee_status VARCHAR(20) DEFAULT 'TRIAL' COMMENT 'TRIAL/PAID/RENEWED',
+    mentor_total_earnings DECIMAL(12,2) DEFAULT 0,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_mentor (mentor_user_id)
+) COMMENT '师徒关系';
+
+-- 48. 功能解锁进度表
+CREATE TABLE mkt_feature_unlock (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    feature_code VARCHAR(50) NOT NULL COMMENT '功能编码',
+    feature_name VARCHAR(100),
+    task_desc VARCHAR(200) COMMENT '解锁任务描述',
+    task_target INT DEFAULT 1 COMMENT '目标数',
+    task_progress INT DEFAULT 0 COMMENT '当前进度',
+    unlocked INT DEFAULT 0,
+    unlock_time DATETIME,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_user_feature (user_id, feature_code)
+) COMMENT '功能解锁进度';

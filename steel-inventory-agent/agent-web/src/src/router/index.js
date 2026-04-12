@@ -36,6 +36,7 @@ const routes = [
   { path: '/calculator', component: () => import('@/views/calculator/Index.vue'), meta: { public: true } },
   { path: '/cases', component: () => import('@/views/cases/Index.vue'), meta: { public: true } },
   { path: '/messages', component: () => import('@/views/messages/Index.vue') },
+  { path: '/viral', component: () => import('@/views/viral/Index.vue') },
   { path: '/users', component: () => import('@/views/users/Index.vue'), meta: { perm: 'tenant:view' } },
   { path: '/:pathMatch(.*)*', component: () => import('@/views/error/NotFound.vue'), meta: { public: true } }
 ]

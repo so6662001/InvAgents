@@ -1,5 +1,8 @@
 <template>
   <div class="app-container" :class="{ 'is-mobile': isMobile }">
+    <GuideTour />
+    <PageTooltip />
+    <HelpPanel />
     <!-- PC端布局 -->
     <template v-if="!isMobile">
       <el-container class="full-height">
@@ -66,6 +69,10 @@
             <el-menu-item index="/cases">
               <el-icon><Trophy /></el-icon>
               <span>案例中心</span>
+            </el-menu-item>
+            <el-menu-item index="/viral">
+              <el-icon><Share /></el-icon>
+              <span>裂变中心</span>
             </el-menu-item>
             <el-menu-item index="/calculator">
               <el-icon><Coin /></el-icon>
@@ -174,6 +181,9 @@
 <script setup>
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
+import GuideTour from '@/components/GuideTour.vue'
+import PageTooltip from '@/components/PageTooltip.vue'
+import HelpPanel from '@/components/HelpPanel.vue'
 
 const route = useRoute()
 const windowWidth = ref(window.innerWidth)
@@ -215,7 +225,8 @@ const routeTitles = {
   '/login': '登录',
   '/calculator': '算账工具',
   '/cases': '案例中心',
-  '/messages': '消息中心'
+  '/messages': '消息中心',
+  '/viral': '裂变中心'
 }
 const routeTitle = computed(() => routeTitles[route.path] || '首页')
 
