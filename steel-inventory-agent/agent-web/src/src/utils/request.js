@@ -7,6 +7,8 @@ const request = axios.create({
 })
 
 request.interceptors.request.use(config => {
+  const token = localStorage.getItem('steel_token')
+  if (token) config.headers['Authorization'] = token
   config.headers['X-Tenant-Id'] = localStorage.getItem('tenantId') || '1'
   return config
 })

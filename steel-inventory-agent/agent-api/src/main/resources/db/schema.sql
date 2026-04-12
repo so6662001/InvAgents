@@ -582,3 +582,116 @@ CREATE TABLE inv_price_matrix_row (
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_template (template_id)
 ) COMMENT '价格矩阵行规则';
+
+-- 31. 用户表
+CREATE TABLE sys_user (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT NOT NULL DEFAULT 0 COMMENT '租户ID(0=平台用户)',
+    username VARCHAR(50) NOT NULL,
+    password VARCHAR(200) NOT NULL,
+    real_name VARCHAR(50),
+    phone VARCHAR(20),
+    role_code VARCHAR(30) NOT NULL,
+    warehouse_codes VARCHAR(200) COMMENT '可管理仓库(逗号分隔,空=全部)',
+    supplier_ids VARCHAR(200) COMMENT '可管理供应商(逗号分隔,空=全部)',
+    status INT DEFAULT 1,
+    last_login_time DATETIME,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_username (username),
+    INDEX idx_tenant_role (tenant_id, role_code)
+) COMMENT '系统用户';
+
+-- 32. 角色表
+CREATE TABLE sys_role (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    role_code VARCHAR(30) NOT NULL,
+    role_name VARCHAR(50) NOT NULL,
+    role_level VARCHAR(20) DEFAULT 'TENANT' COMMENT 'PLATFORM/TENANT',
+    description VARCHAR(200),
+    permissions TEXT COMMENT '权限编码列表(逗号分隔)',
+    is_system INT DEFAULT 1 COMMENT '系统内置不可删',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_code (role_code)
+) COMMENT '角色';
+
+-- 预置角色数据
+INSERT INTO sys_role (role_code, role_name, role_level, description, permissions, is_system) VALUES
+('SUPER_ADMIN', '超级管理员', 'PLATFORM', '平台最高权限', '*', 1),
+('OPERATOR', '运营人员', 'PLATFORM', '查看行为分析和客户管理', 'analytics:view,tenant:view,risk:view,market:view', 1),
+('TENANT_ADMIN', '企业管理员', 'TENANT', '本企业最高权限', 'risk:*,inventory:*,safety:*,replenish:*,requisition:*,market:*,alert:*,quickprice:*,procurement:*,supplier:*,vehicle:*,loading:*,matrix:*,learning:*,product:*,warehouse:*,route:*,sync:*', 1),
+('PURCHASE_MGR', '采购经理', 'TENANT', '管理采购团队', 'inventory:*,safety:*,replenish:*,requisition:*,market:*,alert:view,alert:handle,quickprice:*,procurement:*,supplier:*,vehicle:*,loading:*,matrix:*,learning:view,product:*,route:*', 1),
+('PURCHASER', '采购员', 'TENANT', '日常采购操作', 'inventory:view,safety:view,safety:edit,replenish:view,replenish:calc,replenish:create,requisition:view,requisition:submit,market:*,alert:view,quickprice:*,procurement:view,procurement:plan,supplier:view,supplier:price_view,supplier:price_edit,supplier:inv_view,supplier:inv_edit,loading:view,loading:confirm,matrix:view,matrix:edit,learning:view', 1),
+('SALES_MGR', '销售经理', 'TENANT', '管理销售团队', 'risk:view,inventory:view,inventory:shortage,alert:view,market:view,quickprice:*,supplier:inv_view,matrix:view', 1),
+('SALESMAN', '销售员', 'TENANT', '查库存查价格', 'inventory:view,quickprice:*,alert:view,market:view', 1),
+('WAREHOUSE_MGR', '仓库主管', 'TENANT', '管库存库位', 'inventory:view,inventory:backlog,inventory:slow,inventory:shortage,alert:view,alert:handle,warehouse:*,vehicle:view,vehicle:edit,loading:*,product:view', 1),
+('FINANCE', '财务', 'TENANT', '查看经营报表', 'risk:view,inventory:view,alert:view,requisition:view,market:view,supplier:rebate_view', 1);
+
+-- 预置超管账号 (密码: admin123)
+INSERT INTO sys_user (tenant_id, username, password, real_name, role_code, status) VALUES
+(0, 'admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', '超级管理员', 'SUPER_ADMIN', 1);
+
+-- 33. 页面访问日志表
+CREATE TABLE analytics_page_view (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT,
+    user_id VARCHAR(50),
+    page_path VARCHAR(100),
+    page_name VARCHAR(50),
+    enter_time DATETIME,
+    leave_time DATETIME,
+    duration INT DEFAULT 0 COMMENT '停留秒数',
+    from_path VARCHAR(100),
+    device_type VARCHAR(10),
+    create_date DATE,
+    INDEX idx_tenant_date (tenant_id, create_date),
+    INDEX idx_page_date (page_path, create_date)
+) COMMENT '页面访问日志';
+
+-- 34. 操作事件日志表
+CREATE TABLE analytics_event (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT,
+    user_id VARCHAR(50),
+    page_path VARCHAR(100),
+    event_type VARCHAR(20),
+    event_name VARCHAR(50),
+    event_target VARCHAR(50),
+    event_params TEXT,
+    event_time DATETIME,
+    create_date DATE,
+    INDEX idx_tenant_date (tenant_id, create_date),
+    INDEX idx_event_date (event_name, create_date)
+) COMMENT '操作事件日志';
+
+-- 35. 页面日统计表
+CREATE TABLE analytics_page_daily (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT,
+    stat_date DATE,
+    page_path VARCHAR(100),
+    page_name VARCHAR(50),
+    pv INT DEFAULT 0,
+    uv INT DEFAULT 0,
+    avg_duration INT DEFAULT 0,
+    max_duration INT DEFAULT 0,
+    bounce_count INT DEFAULT 0,
+    pc_count INT DEFAULT 0,
+    h5_count INT DEFAULT 0,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_tenant_date_page (tenant_id, stat_date, page_path)
+) COMMENT '页面日统计';
+
+-- 36. 功能使用日统计表
+CREATE TABLE analytics_feature_daily (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tenant_id BIGINT,
+    stat_date DATE,
+    event_name VARCHAR(50),
+    page_path VARCHAR(100),
+    trigger_count INT DEFAULT 0,
+    user_count INT DEFAULT 0,
+    total_value DECIMAL(16,2) DEFAULT 0,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX uk_tenant_date_event (tenant_id, stat_date, event_name)
+) COMMENT '功能使用日统计';
